@@ -1,8 +1,8 @@
 ﻿# make dev (Windows)：先通过 SSH 隧道把远程后端服务转发到本机，再启动前端开发服务器。
 # 用法：make dev port=8090（也兼容 make dev 8099 / make dev PORT=8090，不传则使用下方 $RemotePort 默认值）
 # 流程与 scripts/dev.sh 一致（Linux/macOS 使用 dev.sh）：
-#   1. 提示输入 SSH 用户名（密码由 ssh 在连接时提示输入，脚本不保存密码）
-#   2. 后台建立隧道 127.0.0.1:8099 -> 隧道服务器 154.51.40.64 上的后端服务
+#   1. 提示输入 SSH 用户名（默认 ubuntu，直接回车沿用；密码由 ssh 在连接时提示输入，脚本不保存密码）
+#   2. 后台建立隧道 127.0.0.1:8099 -> 隧道服务器 192.6.121.127 上的后端服务
 #   3. 以 VITE_DEV_PROXY_TARGET=http://127.0.0.1:8099 启动 vite 开发服务器
 #   4. 前端退出（Ctrl+C）时自动关闭隧道
 param([string]$BackendPort = '')
@@ -10,11 +10,12 @@ param([string]$BackendPort = '')
 $ErrorActionPreference = 'Stop'
 
 # ===== 可按需修改的配置 =====
-$TunnelHost = '154.51.40.64'   # 隧道服务器地址
-$SshPort    = 9922             # 隧道服务器 SSH 端口
+$TunnelHost = '192.6.121.127'  # 隧道服务器地址
+$SshPort    = 22               # 隧道服务器 SSH 端口
+$SshUser    = 'ubuntu'         # SSH 用户名（提示处直接回车沿用）
 $LocalPort  = 8099             # 本机访问后端的端口
 $RemoteHost = '127.0.0.1'      # 后端服务在隧道服务器上的地址
-$RemotePort = 8099             # 后端服务在隧道服务器上的端口
+$RemotePort = 8090             # 后端服务在隧道服务器上的端口
 # ============================
 
 # 命令行参数：远程后端端口（可选），覆盖上方 $RemotePort 默认值
@@ -30,8 +31,11 @@ Set-Location (Join-Path $PSScriptRoot '..')
 
 $BackendUrl = "http://127.0.0.1:$LocalPort"
 
-# 1. 输入用户名；密码在 ssh 连接时由 ssh 自己提示，不在脚本中出现
-$SshUser = Read-Host 'SSH 用户名'
+# 1. 输入用户名（直接回车沿用上方 $SshUser 默认值）；密码在 ssh 连接时由 ssh 自己提示，不在脚本中出现
+$inputUser = Read-Host "SSH 用户名 [$SshUser]"
+if (-not [string]::IsNullOrWhiteSpace($inputUser)) {
+    $SshUser = $inputUser.Trim()
+}
 if ([string]::IsNullOrWhiteSpace($SshUser)) {
     Write-Host '错误：用户名不能为空'
     exit 1
