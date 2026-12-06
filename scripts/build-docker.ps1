@@ -8,13 +8,14 @@
 $ErrorActionPreference = 'Stop'
 
 # ===== 可按需修改的配置 =====
-$ServerHost = '154.51.40.64'   # 远端服务器地址
-$SshPort    = '9922'           # 远端 SSH 端口
+$ServerHost = '192.6.121.127'  # 远端服务器地址
+$SshPort    = '22'             # 远端 SSH 端口
 $RemoteDir  = '/data/docker-img' # 远端镜像存放目录
 $ImageName  = 'sub2api'        # 镜像名
-# 构建期代理：WSL 内容器直连网络不通（Windows 代理 TUN 不转发 WSL 直连流量），
-# 构建以 --network=host 运行并通过此代理下载依赖（apk/go/npm）；置空则直连
-$BuildProxy = 'http://127.0.0.1:7897'
+# 构建期代理：容器里的 127.0.0.1 是 docker 虚拟机自己，够不到 Windows 上的代理，
+# 故走 Docker Desktop 的内网转发 http.docker.internal:3128（再转到宿主代理 7890）；
+# 置空则直连（本机实测直连与转发都可用）
+$BuildProxy = 'http://http.docker.internal:3128'
 # Go 模块源：goproxy.cn 经本机代理会挂流（go 无超时会永久卡住），改用阿里云源
 $GoProxy = 'https://mirrors.aliyun.com/goproxy/,direct'
 # ============================

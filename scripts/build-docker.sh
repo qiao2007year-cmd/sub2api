@@ -9,13 +9,13 @@
 set -euo pipefail
 
 # ===== 可按需修改的配置 =====
-SERVER_HOST='154.51.40.64'      # 远端服务器地址
-SSH_PORT='9922'                 # 远端 SSH 端口
+SERVER_HOST='192.6.121.127'     # 远端服务器地址
+SSH_PORT='22'                   # 远端 SSH 端口
 REMOTE_DIR='/data/docker-img'   # 远端镜像存放目录
 IMAGE_NAME='sub2api'            # 镜像名
 # 构建期代理：WSL 内容器直连网络不通（Windows 代理 TUN 不转发 WSL 直连流量），
 # 构建以 --network=host 运行并通过此代理下载依赖（apk/go/npm）；置空则直连
-BUILD_PROXY="${BUILD_PROXY:-http://127.0.0.1:7897}"
+BUILD_PROXY="${BUILD_PROXY:-http://127.0.0.1:7890}"
 # Go 模块源：goproxy.cn 经本机代理会挂流（go 无超时会永久卡住），改用阿里云源
 GO_PROXY="${GO_PROXY:-https://mirrors.aliyun.com/goproxy/,direct}"
 # ============================
