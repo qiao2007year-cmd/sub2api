@@ -145,7 +145,7 @@ export default {
       menuClose: '关闭菜单',
       badge: 'AI API GATEWAY',
       heroKicker: '企业级稳定',
-      heroTitle: '满血快速 AI 能力',
+      heroTitle: '你好',
       heroDescriptionLine1: '聚合 GPT、Claude、Gemini 等主流模型接口。',
       heroDescriptionLine2: '透明计费、兼容常用客户端，业务代码无需改动。',
       heroSecondaryCta: '配置文档',
