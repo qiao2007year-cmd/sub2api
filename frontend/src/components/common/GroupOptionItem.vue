@@ -13,7 +13,14 @@
         :show-rate="false"
         class="groupOptionItemBadge"
       />
-      <!-- Row 2: description with top spacing -->
+      <!-- Row 2: platform tag (optional) / description -->
+      <span
+        v-if="platformLabel"
+        class="mt-1.5 inline-flex items-center gap-1 font-mono text-[10px] leading-none tracking-wide text-gray-400 dark:text-gray-500"
+      >
+        {{ platformLabel }}
+      </span>
+      <!-- Description with top spacing -->
       <span
         v-if="description"
         class="mt-1.5 w-full whitespace-pre-line [overflow-wrap:anywhere] text-left text-xs leading-relaxed text-gray-500 dark:text-gray-400 line-clamp-3"
@@ -81,6 +88,8 @@ interface Props {
   description?: string | null
   selected?: boolean
   showCheckmark?: boolean
+  /** Optional muted tag shown under the group name (e.g. its upstream platform). */
+  platformLabel?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {

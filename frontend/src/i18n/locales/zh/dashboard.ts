@@ -312,6 +312,8 @@ export default {
       domestic: '包含 DeepSeek、Kimi、智谱 GLM、MiniMax',
       other: '包含 Gemini、Grok、Antigravity、OpenCode 和混合分组'
     },
+    groupByPlatformHint: '按上游平台归类',
+    upstreamPlatformTag: '上游 {platform}',
     selectGroup: '选择分组',
     statusLabel: '状态',
     selectStatus: '选择状态',
