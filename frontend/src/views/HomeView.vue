@@ -118,9 +118,16 @@
           :aria-label="t('home.landing.navHome')"
         >
           <a href="#top" class="landing-nav-link">{{ t('home.landing.navHome') }}</a>
-          <a href="#gateway" class="landing-nav-link">{{ t('home.landing.navCapabilities') }}</a>
-          <a href="#models" class="landing-nav-link">{{ t('home.landing.navModels') }}</a>
-          <router-link :to="dashboardPath" class="landing-nav-link">{{ t('home.landing.navConsole') }}</router-link>
+          <router-link
+            v-if="showModelPlazaEntry"
+            to="/model-plaza"
+            class="landing-nav-link"
+          >{{ t('nav.modelPlaza') }}</router-link>
+          <router-link
+            v-if="publicTransitEnabled"
+            to="/public/transit"
+            class="landing-nav-link"
+          >{{ t('publicTransit.nav') }}</router-link>
           <a
             v-if="docUrl"
             :href="docUrl"
@@ -128,11 +135,6 @@
             rel="noopener noreferrer"
             class="landing-nav-link"
           >{{ t('home.docs') }}</a>
-          <router-link
-            v-if="publicTransitEnabled"
-            to="/public/transit"
-            class="landing-nav-link"
-          >{{ t('publicTransit.nav') }}</router-link>
         </nav>
 
         <div class="flex shrink-0 items-center gap-1.5">
@@ -179,9 +181,12 @@
       <div v-if="mobileMenuOpen" data-testid="mobile-menu" class="landing-mobile-menu lg:hidden">
         <nav class="landing-container grid gap-1 py-4">
           <a href="#top" class="landing-mobile-link" @click="mobileMenuOpen = false">{{ t('home.landing.navHome') }}</a>
-          <a href="#gateway" class="landing-mobile-link" @click="mobileMenuOpen = false">{{ t('home.landing.navCapabilities') }}</a>
-          <a href="#models" class="landing-mobile-link" @click="mobileMenuOpen = false">{{ t('home.landing.navModels') }}</a>
-          <router-link :to="dashboardPath" class="landing-mobile-link" @click="mobileMenuOpen = false">{{ t('home.landing.navConsole') }}</router-link>
+          <router-link
+            v-if="showModelPlazaEntry"
+            to="/model-plaza"
+            class="landing-mobile-link"
+            @click="mobileMenuOpen = false"
+          >{{ t('nav.modelPlaza') }}</router-link>
           <a
             v-if="docUrl"
             :href="docUrl"
@@ -205,15 +210,9 @@
       <section class="landing-hero" aria-labelledby="landing-hero-title">
         <div class="landing-texture landing-texture--hero" aria-hidden="true"></div>
         <div class="landing-hero-content landing-container">
-          <p class="landing-eyebrow">• {{ t('home.landing.badge') }}</p>
           <h1 id="landing-hero-title" class="landing-hero-title">
-            <span class="landing-hero-kicker">{{ t('home.landing.heroKicker') }}</span>
             <strong>{{ t('home.landing.heroTitle') }}</strong>
           </h1>
-          <p class="landing-description landing-hero-description">
-            {{ t('home.landing.heroDescriptionLine1') }}<br />
-            {{ t('home.landing.heroDescriptionLine2') }}
-          </p>
           <div class="landing-actions">
             <router-link
               :to="isAuthenticated ? dashboardPath : '/login'"
@@ -248,12 +247,212 @@
               class="landing-btn landing-btn-secondary"
             >{{ t('home.landing.modelsCta') }}</router-link>
           </div>
-          <p class="landing-protocol-hint">
-            <span>GPT</span><span aria-hidden="true">|</span>
-            <span>CLAUDE</span><span aria-hidden="true">|</span>
-            <span>GEMINI</span><span aria-hidden="true">|</span>
-            <span>ONE ENDPOINT</span>
-          </p>
+        </div>
+      </section>
+
+      <!-- Advantages -->
+      <section class="landing-section landing-reveal">
+        <div class="landing-container">
+          <header class="landing-section-heading">
+            <h2 class="landing-heading">{{ t('home.landing.advantagesTitle') }}</h2>
+          </header>
+
+          <div class="landing-advantages-grid">
+            <article
+              v-for="feature in featureCards"
+              :key="feature.title"
+              class="landing-card landing-feature-card"
+            >
+              <Icon :name="feature.icon" size="lg" />
+              <h3>{{ feature.title }}</h3>
+              <p>{{ feature.description }}</p>
+            </article>
+          </div>
+
+          <div class="landing-section-action">
+            <router-link
+              :to="isAuthenticated ? dashboardPath : '/login'"
+              class="landing-btn landing-btn-secondary landing-btn-sm"
+            >
+              {{ isAuthenticated ? t('home.goToDashboard') : t('home.getStarted') }}
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M7 17 17 7" />
+                <path d="M7 7h10v10" />
+              </svg>
+            </router-link>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quickstart -->
+      <section id="quickstart" class="landing-section landing-reveal">
+        <div class="landing-container">
+          <header class="landing-section-heading">
+            <h2 class="landing-heading">{{ t('home.landing.quickstartTitle') }}</h2>
+          </header>
+
+          <div class="landing-quickstart-grid">
+            <ol class="landing-steps">
+              <li v-for="(step, index) in quickstartSteps" :key="step.title">
+                <span class="landing-step-index" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
+                <div>
+                  <h3>{{ step.title }}</h3>
+                  <p>{{ step.description }}</p>
+                </div>
+              </li>
+            </ol>
+
+            <div class="landing-protocol landing-quickstart-code">
+              <div class="landing-protocol-toolbar">
+                <div class="landing-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+                <button type="button" class="landing-copy-btn" @click="copyQuickstart">
+                  {{ copied ? t('home.landing.quickstartCopied') : t('home.landing.quickstartCopy') }}
+                </button>
+              </div>
+              <div class="landing-code">
+                <p class="landing-code-label">cURL</p>
+                <pre><code>{{ quickstartCurl }}</code></pre>
+              </div>
+              <div class="landing-protocol-footer">
+                <span>{{ t('home.landing.quickstartNote') }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="landing-section-action">
+            <router-link
+              :to="isAuthenticated ? '/keys' : '/login'"
+              class="landing-btn landing-btn-secondary landing-btn-sm"
+            >
+              {{ t('home.landing.getApiKey') }}
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M7 17 17 7" />
+                <path d="M7 7h10v10" />
+              </svg>
+            </router-link>
+          </div>
+        </div>
+      </section>
+
+      <!-- Models -->
+      <section id="models" class="landing-section landing-reveal">
+        <div class="landing-container">
+          <header class="landing-section-heading">
+            <h2 class="landing-heading">{{ t('home.landing.modelsTitle') }}</h2>
+          </header>
+
+          <div class="landing-model-grid">
+            <article
+              v-for="model in landingModels"
+              :key="model.platform"
+              class="landing-card landing-model-card"
+            >
+              <div class="landing-model-top">
+                <span class="landing-model-avatar">
+                  <PlatformIcon :platform="model.platform" size="sm" />
+                </span>
+                <span class="landing-badge">{{ t('home.landing.modelSeries') }}</span>
+              </div>
+              <h3>{{ model.name }}</h3>
+              <p class="landing-description">{{ t('home.landing.modelDesc') }}</p>
+              <div class="landing-model-tags">
+                <span>{{ t('home.landing.modelTagChat') }}</span>
+                <span>{{ t('home.landing.modelTagText') }}</span>
+              </div>
+              <div class="landing-model-status">
+                <span><i aria-hidden="true"></i>{{ t('home.landing.modelDemo') }}</span>
+                <span>{{ t('home.landing.modelSpeed') }}<strong>—</strong></span>
+              </div>
+            </article>
+          </div>
+
+          <div class="landing-section-action">
+            <router-link
+              v-if="showModelPlazaEntry"
+              to="/model-plaza"
+              class="landing-btn landing-btn-secondary landing-btn-sm"
+            >
+              {{ t('home.landing.modelsCta') }}
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M7 17 17 7" />
+                <path d="M7 7h10v10" />
+              </svg>
+            </router-link>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pricing -->
+      <section id="pricing" class="landing-section landing-reveal">
+        <div class="landing-container">
+          <header class="landing-section-heading">
+            <h2 class="landing-heading">{{ t('home.landing.pricingTitle') }}</h2>
+          </header>
+
+          <div class="landing-pricing-grid">
+            <article
+              v-for="point in pricingPoints"
+              :key="point.title"
+              class="landing-card landing-pricing-card"
+            >
+              <h3>{{ point.title }}</h3>
+              <p>{{ point.description }}</p>
+            </article>
+          </div>
+
+          <div class="landing-section-action">
+            <router-link
+              v-if="showModelPlazaEntry"
+              to="/model-plaza"
+              class="landing-btn landing-btn-secondary landing-btn-sm"
+            >
+              {{ t('home.landing.pricingCta') }}
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M7 17 17 7" />
+                <path d="M7 7h10v10" />
+              </svg>
+            </router-link>
+          </div>
         </div>
       </section>
 
@@ -261,11 +460,7 @@
       <section id="gateway" class="landing-section landing-reveal">
         <div class="landing-container">
           <header class="landing-section-heading">
-            <p class="landing-eyebrow">{{ t('home.landing.introEyebrow') }}</p>
-            <h2 class="landing-heading">
-              {{ t('home.landing.introTitleLine1') }}<br />{{ t('home.landing.introTitleLine2') }}
-            </h2>
-            <p class="landing-description">{{ t('home.landing.introDescription') }}</p>
+            <h2 class="landing-heading">{{ t('home.landing.introTitle') }}</h2>
           </header>
 
           <div class="landing-intro-grid">
@@ -305,129 +500,69 @@
                   <span v-else>{{ t('home.landing.clientMore') }}</span>
                 </div>
               </div>
-
-              <p class="landing-small">{{ t('home.landing.introNote') }}</p>
             </div>
 
-            <div class="landing-protocol">
+            <div class="landing-protocol landing-sdk-panel">
               <div class="landing-protocol-toolbar">
                 <div class="landing-dots" aria-hidden="true"><i></i><i></i><i></i></div>
                 <div class="landing-tabs" role="tablist" :aria-label="t('home.landing.protocolTabsLabel')">
                   <button
-                    v-for="(protocol, index) in protocolExamples"
-                    :id="`protocol-tab-${protocol.id}`"
-                    :key="protocol.id"
-                    :data-testid="`protocol-tab-${protocol.id}`"
+                    v-for="(example, index) in sdkExamples"
+                    :id="`protocol-tab-${example.id}`"
+                    :key="example.id"
+                    :data-testid="`protocol-tab-${example.id}`"
                     type="button"
                     role="tab"
                     class="landing-tab"
-                    :aria-selected="activeProtocolId === protocol.id"
-                    :aria-controls="`protocol-panel-${protocol.id}`"
-                    :tabindex="activeProtocolId === protocol.id ? 0 : -1"
-                    @click="activeProtocolId = protocol.id"
+                    :aria-selected="activeSdkId === example.id"
+                    :aria-controls="`protocol-panel-${example.id}`"
+                    :tabindex="activeSdkId === example.id ? 0 : -1"
+                    @click="activeSdkId = example.id"
                     @keydown="moveProtocolFocus($event, index)"
-                  >{{ protocol.label }}</button>
+                  >{{ example.label }}</button>
                 </div>
               </div>
 
               <div
-                :id="`protocol-panel-${activeProtocol.id}`"
-                :key="activeProtocol.id"
+                :id="`protocol-panel-${activeSdk.id}`"
+                :key="activeSdk.id"
                 data-testid="protocol-panel"
                 class="landing-protocol-panel"
                 role="tabpanel"
-                :aria-labelledby="`protocol-tab-${activeProtocol.id}`"
+                :aria-labelledby="`protocol-tab-${activeSdk.id}`"
               >
                 <div class="landing-endpoint">
                   <span>POST</span>
-                  <code>{{ activeProtocol.endpoint }}</code>
+                  <code>{{ activeSdk.endpoint }}</code>
                   <span class="landing-status">200 OK</span>
                 </div>
-                <div class="landing-code">
-                  <p class="landing-code-label">REQUEST</p>
-                  <pre><code>{{ activeProtocol.request }}</code></pre>
-                </div>
-                <div class="landing-code landing-response">
-                  <p class="landing-code-label">RESPONSE</p>
-                  <pre><code>{{ activeProtocol.response }}</code></pre>
+
+                <div class="landing-code landing-sdk">
+                  <div class="landing-sdk-head">
+                    <p class="landing-code-label">{{ t('home.landing.sdkLabel') }}</p>
+                    <span class="landing-sdk-name">{{ activeSdk.sdk }}</span>
+                  </div>
+                  <pre class="landing-sdk-pre"><code><span
+                    v-for="(line, index) in activeSdkLines"
+                    :key="index"
+                    :class="['landing-sdk-line', `is-${line.kind}`]"
+                  >{{ line.display }}</span></code></pre>
                 </div>
               </div>
 
               <div class="landing-protocol-footer">
-                <span>{{ t('home.landing.exampleNote') }}</span>
-                <span>{{ t('home.landing.protocolFooter') }}</span>
+                <span>{{ t('home.landing.sdkFooterLeft') }}</span>
+                <span>{{ t('home.landing.sdkFooterRight') }}</span>
               </div>
             </div>
           </div>
-        </div>
-      </section>
 
-      <!-- Advantages -->
-      <section class="landing-section landing-advantages landing-reveal">
-        <div class="landing-texture landing-texture--section" aria-hidden="true"></div>
-        <div class="landing-container">
-          <header class="landing-section-heading">
-            <p class="landing-eyebrow">{{ t('home.landing.advantagesEyebrow') }}</p>
-            <h2 class="landing-heading">{{ t('home.landing.advantagesTitle') }}</h2>
-            <p class="landing-description">{{ t('home.landing.advantagesDescription') }}</p>
-          </header>
-
-          <div class="landing-advantages-grid">
-            <article
-              v-for="feature in featureCards"
-              :key="feature.title"
-              class="landing-card landing-feature-card"
-            >
-              <Icon :name="feature.icon" size="lg" />
-              <h3>{{ feature.title }}</h3>
-              <p>{{ feature.description }}</p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <!-- Models -->
-      <section id="models" class="landing-section landing-reveal">
-        <div class="landing-container">
-          <header class="landing-section-heading">
-            <p class="landing-eyebrow">{{ t('home.landing.modelsEyebrow') }}</p>
-            <h2 class="landing-heading">{{ t('home.landing.modelsTitle') }}</h2>
-            <p class="landing-description">{{ t('home.landing.modelsDescription') }}</p>
-          </header>
-
-          <div class="landing-model-grid">
-            <article
-              v-for="model in landingModels"
-              :key="model.platform"
-              class="landing-card landing-model-card"
-            >
-              <div class="landing-model-top">
-                <span class="landing-model-avatar">
-                  <PlatformIcon :platform="model.platform" size="sm" />
-                </span>
-                <span class="landing-badge">{{ t('home.landing.modelSeries') }}</span>
-              </div>
-              <h3>{{ model.name }}</h3>
-              <p class="landing-description">{{ t('home.landing.modelDesc') }}</p>
-              <div class="landing-model-tags">
-                <span>{{ t('home.landing.modelTagChat') }}</span>
-                <span>{{ t('home.landing.modelTagText') }}</span>
-              </div>
-              <div class="landing-model-status">
-                <span><i aria-hidden="true"></i>{{ t('home.landing.modelDemo') }}</span>
-                <span>{{ t('home.landing.modelSpeed') }}<strong>—</strong></span>
-              </div>
-            </article>
-          </div>
-
-          <div class="landing-model-note">
-            <p class="landing-small">{{ t('home.landing.modelsNote') }}</p>
+          <div class="landing-section-action">
             <router-link
-              v-if="showModelPlazaEntry"
-              to="/model-plaza"
+              :to="isAuthenticated ? '/keys' : '/login'"
               class="landing-btn landing-btn-secondary landing-btn-sm"
             >
-              {{ t('home.landing.modelsCta') }}
+              {{ t('home.landing.getApiKey') }}
               <svg
                 width="16"
                 height="16"
@@ -451,9 +586,7 @@
       <section class="landing-cta landing-reveal">
         <div class="landing-texture landing-texture--soft" aria-hidden="true"></div>
         <div class="landing-cta-content landing-container">
-          <p class="landing-eyebrow">{{ t('home.landing.ctaEyebrow') }}</p>
           <h2 class="landing-heading">{{ t('home.landing.ctaTitle') }}</h2>
-          <p class="landing-description">{{ t('home.landing.ctaDescription') }}</p>
           <p class="landing-cta-small">{{ t('home.landing.ctaSmall') }}</p>
           <router-link
             :to="isAuthenticated ? dashboardPath : '/login'"
@@ -555,108 +688,132 @@ const currentYear = computed(() => new Date().getFullYear())
 const mobileMenuOpen = ref(false)
 
 // ==================== Landing: content ====================
-interface ProtocolExample {
+interface SdkLine {
+  kind: 'ctx' | 'minus' | 'plus'
+  text: string
+}
+
+interface SdkExampleDef {
   id: string
   label: string
   endpoint: string
-  request: string
-  response: string
+  sdk: string
+  /** Line factory so the configurable API base URL is injected at render time. */
+  lines: (base: string) => SdkLine[]
 }
 
-const protocolExamples: ProtocolExample[] = [
+// Quickstart snippet and the intro SDK diff share the configured API base URL so copied code works as-is.
+const apiBaseUrl = computed(() => {
+  const configured = (appStore.cachedPublicSettings?.api_base_url || appStore.apiBaseUrl || '').trim()
+  return (configured || window.location.origin).replace(/\/+$/, '')
+})
+
+// The base URL is the only line that changes — every SDK call below stays byte-identical to the official example.
+const sdkExampleDefs: SdkExampleDef[] = [
   {
     id: 'chat',
     label: 'Chat',
     endpoint: '/v1/chat/completions',
-    request: `{
-  "model": "gpt-4.1",
-  "messages": [
-    { "role": "user", "content": "Hello!" }
-  ],
-  "stream": false
-}`,
-    response: `{
-  "choices": [{
-    "message": {
-      "role": "assistant",
-      "content": "Hello! How can I help you today?"
-    }
-  }],
-  "usage": { "total_tokens": 24 }
-}`
+    sdk: 'openai · Python',
+    lines: (base) => [
+      { kind: 'ctx', text: 'from openai import OpenAI' },
+      { kind: 'ctx', text: '' },
+      { kind: 'ctx', text: 'client = OpenAI(' },
+      { kind: 'minus', text: '    base_url="https://api.openai.com/v1",' },
+      { kind: 'plus', text: `    base_url="${base}/v1",` },
+      { kind: 'ctx', text: '    api_key=os.environ["OPENAI_API_KEY"],' },
+      { kind: 'ctx', text: ')' },
+      { kind: 'ctx', text: '' },
+      { kind: 'ctx', text: 'resp = client.chat.completions.create(**{' },
+      { kind: 'ctx', text: '    "model": "gpt-4.1",' },
+      { kind: 'ctx', text: '    "messages": [{"role": "user", "content": "Hello!"}],' },
+      { kind: 'ctx', text: '})' }
+    ]
   },
   {
     id: 'responses',
     label: 'Responses',
     endpoint: '/v1/responses',
-    request: `{
-  "model": "gpt-4.1",
-  "input": "Hello!",
-  "stream": false
-}`,
-    response: `{
-  "output": [{
-    "type": "message",
-    "content": [{
-      "type": "output_text",
-      "text": "Hello! How can I help you today?"
-    }]
-  }],
-  "usage": { "total_tokens": 24 }
-}`
+    sdk: 'openai · Python',
+    lines: (base) => [
+      { kind: 'ctx', text: 'from openai import OpenAI' },
+      { kind: 'ctx', text: '' },
+      { kind: 'ctx', text: 'client = OpenAI(' },
+      { kind: 'minus', text: '    base_url="https://api.openai.com/v1",' },
+      { kind: 'plus', text: `    base_url="${base}/v1",` },
+      { kind: 'ctx', text: '    api_key=os.environ["OPENAI_API_KEY"],' },
+      { kind: 'ctx', text: ')' },
+      { kind: 'ctx', text: '' },
+      { kind: 'ctx', text: 'body = {"model": "gpt-4.1", "input": "Hello!"}' },
+      { kind: 'ctx', text: 'resp = client.responses.create(**body)' }
+    ]
   },
   {
     id: 'claude',
     label: 'Claude',
     endpoint: '/v1/messages',
-    request: `{
-  "model": "claude-sonnet-4-20250514",
-  "max_tokens": 256,
-  "messages": [
-    { "role": "user", "content": "Hello!" }
-  ]
-}`,
-    response: `{
-  "type": "message",
-  "role": "assistant",
-  "content": [{
-    "type": "text",
-    "text": "Hello! How can I help you today?"
-  }],
-  "usage": { "input_tokens": 12, "output_tokens": 12 }
-}`
+    sdk: '@anthropic-ai/sdk · TypeScript',
+    lines: (base) => [
+      { kind: 'ctx', text: 'import Anthropic from "@anthropic-ai/sdk";' },
+      { kind: 'ctx', text: '' },
+      { kind: 'ctx', text: 'const client = new Anthropic({' },
+      { kind: 'minus', text: '  baseURL: "https://api.anthropic.com",' },
+      { kind: 'plus', text: `  baseURL: "${base}",` },
+      { kind: 'ctx', text: '  apiKey: process.env.ANTHROPIC_API_KEY,' },
+      { kind: 'ctx', text: '});' },
+      { kind: 'ctx', text: '' },
+      { kind: 'ctx', text: 'const msg = await client.messages.create({' },
+      { kind: 'ctx', text: '  model: "claude-sonnet-4-20250514",' },
+      { kind: 'ctx', text: '  max_tokens: 256,' },
+      { kind: 'ctx', text: '  messages: [{ role: "user", content: "Hello!" }],' },
+      { kind: 'ctx', text: '});' }
+    ]
   },
   {
     id: 'gemini',
     label: 'Gemini',
     endpoint: '/v1beta/models/gemini-2.5-flash:generateContent',
-    request: `{
-  "contents": [{
-    "parts": [{ "text": "Hello!" }]
-  }]
-}`,
-    response: `{
-  "candidates": [{
-    "content": {
-      "parts": [{ "text": "Hello! How can I help you today?" }]
-    }
-  }],
-  "usageMetadata": { "totalTokenCount": 24 }
-}`
+    sdk: 'google-genai · Python',
+    lines: (base) => [
+      { kind: 'ctx', text: 'from google import genai' },
+      { kind: 'ctx', text: 'from google.genai import types' },
+      { kind: 'ctx', text: '' },
+      { kind: 'ctx', text: 'client = genai.Client(' },
+      { kind: 'ctx', text: '    api_key=os.environ["GEMINI_API_KEY"],' },
+      { kind: 'minus', text: '    http_options=types.HttpOptions(base_url="https://generativelanguage.googleapis.com"),' },
+      { kind: 'plus', text: `    http_options=types.HttpOptions(base_url="${base}"),` },
+      { kind: 'ctx', text: ')' },
+      { kind: 'ctx', text: '' },
+      { kind: 'ctx', text: 'resp = client.models.generate_content(' },
+      { kind: 'ctx', text: '    model="gemini-2.5-flash",' },
+      { kind: 'ctx', text: '    contents="Hello!",' },
+      { kind: 'ctx', text: ')' }
+    ]
   }
 ]
 
-const activeProtocolId = ref(protocolExamples[0].id)
-const activeProtocol = computed(
-  () => protocolExamples.find((protocol) => protocol.id === activeProtocolId.value) ?? protocolExamples[0],
+const activeSdkId = ref(sdkExampleDefs[0].id)
+const sdkExamples = computed(() =>
+  sdkExampleDefs.map((def) => ({ ...def, lines: def.lines(apiBaseUrl.value) }))
+)
+const activeSdk = computed(
+  () => sdkExamples.value.find((example) => example.id === activeSdkId.value) ?? sdkExamples.value[0]
+)
+// Marker column is built here so the template stays a single mustache per line (no stray whitespace in <pre>).
+const activeSdkLines = computed(() =>
+  activeSdk.value.lines.map((line) => ({
+    kind: line.kind,
+    display: `${line.kind === 'minus' ? '−' : line.kind === 'plus' ? '+' : ' '} ${line.text}`
+  }))
 )
 
 function moveProtocolFocus(event: KeyboardEvent, index: number) {
   if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
   event.preventDefault()
   const direction = event.key === 'ArrowRight' ? 1 : -1
-  const nextIndex = (index + direction + protocolExamples.length) % protocolExamples.length
-  activeProtocolId.value = protocolExamples[nextIndex].id
+  const examples = sdkExamples.value
+  const nextIndex = (index + direction + examples.length) % examples.length
+  activeSdkId.value = examples[nextIndex].id
   const tabs = (event.currentTarget as HTMLElement).parentElement?.querySelectorAll<HTMLElement>('[role="tab"]')
   tabs?.[nextIndex]?.focus()
 }
@@ -666,6 +823,43 @@ const introPoints = computed(() => [
   t('home.landing.introPoint2'),
   t('home.landing.introPoint3')
 ])
+
+// ==================== Landing: quickstart + pricing ====================
+const quickstartSteps = computed(() => [
+  { title: t('home.landing.quickstartStep1Title'), description: t('home.landing.quickstartStep1Description') },
+  { title: t('home.landing.quickstartStep2Title'), description: t('home.landing.quickstartStep2Description') },
+  { title: t('home.landing.quickstartStep3Title'), description: t('home.landing.quickstartStep3Description') }
+])
+
+const pricingPoints = computed(() => [
+  { title: t('home.landing.pricingPoint1Title'), description: t('home.landing.pricingPoint1Description') },
+  { title: t('home.landing.pricingPoint2Title'), description: t('home.landing.pricingPoint2Description') },
+  { title: t('home.landing.pricingPoint3Title'), description: t('home.landing.pricingPoint3Description') }
+])
+
+const quickstartCurl = computed(() => `curl ${apiBaseUrl.value}/v1/chat/completions \\
+  -H "Authorization: Bearer $ZCODEX_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "model": "gpt-4.1",
+    "messages": [{ "role": "user", "content": "Hello!" }]
+  }'`)
+
+const copied = ref(false)
+let copyTimer: number | undefined
+
+async function copyQuickstart() {
+  try {
+    await navigator.clipboard.writeText(quickstartCurl.value)
+  } catch {
+    return
+  }
+  copied.value = true
+  window.clearTimeout(copyTimer)
+  copyTimer = window.setTimeout(() => {
+    copied.value = false
+  }, 1600)
+}
 
 type FeatureIcon = 'grid' | 'shield' | 'chart' | 'bolt'
 
@@ -697,6 +891,87 @@ const landingModels = [
   { platform: 'anthropic', name: 'Claude' },
   { platform: 'gemini', name: 'Gemini' }
 ]
+
+// ==================== Landing: wheel paging ====================
+// One wheel gesture advances exactly one screen, so the page reads like slides.
+const PAGE_OFFSET = 80
+
+function prefersReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+// Let inner scrollers (the code blocks) keep native scrolling.
+function isScrollableTarget(target: EventTarget | null): boolean {
+  let node = target as HTMLElement | null
+  while (node && node !== document.body) {
+    const style = window.getComputedStyle(node)
+    if ((style.overflowY === 'auto' || style.overflowY === 'scroll') && node.scrollHeight > node.clientHeight + 1) {
+      return true
+    }
+    node = node.parentElement
+  }
+  return false
+}
+
+interface PageStop {
+  top: number
+  height: number
+}
+
+function pageStops(): PageStop[] {
+  const nodes = document.querySelectorAll<HTMLElement>('.landing-hero, .landing-section, .landing-cta')
+  return Array.from(nodes).map((node) => ({
+    top: Math.max(0, node.getBoundingClientRect().top + window.scrollY - PAGE_OFFSET),
+    height: node.offsetHeight
+  }))
+}
+
+function scrollByPage(direction: 1 | -1) {
+  const y = window.scrollY
+  const step = window.innerHeight - PAGE_OFFSET
+  const stops = pageStops()
+  const index = stops.reduce((found, stop, i) => (stop.top <= y + 8 ? i : found), 0)
+  const current = stops[index]
+  // Only a section taller than one screen needs splitting into several steps;
+  // everything else lands exactly on the next boundary (no half-section slivers).
+  const fits = !current || current.height <= step + 8
+
+  const target = (() => {
+    if (direction > 0) {
+      const next = stops[index + 1]
+      // The last step goes all the way to the bottom, so the closing screen is never half-scrolled.
+      if (!next) return document.documentElement.scrollHeight
+      return fits ? next.top : Math.min(next.top, y + step)
+    }
+    const previous = stops[index - 1]
+    if (!previous) return 0
+    return fits ? previous.top : Math.max(previous.top, y - step)
+  })()
+  // Already there (within a few pixels) — do not nudge the page for nothing.
+  if (Math.abs(target - y) < 24) return
+
+  window.scrollTo({ top: target, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+}
+
+let wheelDelta = 0
+let wheelTimer: number | undefined
+
+function handleLandingWheel(event: WheelEvent) {
+  if (event.ctrlKey || event.metaKey || event.shiftKey) return
+  if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return
+  if (isScrollableTarget(event.target)) return
+
+  event.preventDefault()
+  wheelDelta += event.deltaY
+
+  window.clearTimeout(wheelTimer)
+  wheelTimer = window.setTimeout(() => {
+    const delta = wheelDelta
+    wheelDelta = 0
+    if (Math.abs(delta) < 6) return
+    scrollByPage(delta > 0 ? 1 : -1)
+  }, 70)
+}
 
 // ==================== Landing: scroll reveal ====================
 const rootEl = ref<HTMLElement | null>(null)
@@ -754,11 +1029,19 @@ onMounted(() => {
 
   // Scroll reveal for the landing sections
   setupScrollReveal()
+
+  // Full-screen paging only applies to the landing page, never to the compact/legacy modes.
+  if (!hasHomeContent.value && !compactHomeEnabled.value) {
+    window.addEventListener('wheel', handleLandingWheel, { passive: false })
+  }
 })
 
 onUnmounted(() => {
   revealObserver?.disconnect()
   revealObserver = null
+  window.clearTimeout(copyTimer)
+  window.clearTimeout(wheelTimer)
+  window.removeEventListener('wheel', handleLandingWheel)
 })
 </script>
 
@@ -890,44 +1173,37 @@ onUnmounted(() => {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: 540px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Header is 5rem tall and sticky, so the hero fills exactly the rest of the first screen. */
+  min-height: calc(100vh - 5rem);
+  min-height: calc(100svh - 5rem);
+  /* Extra bottom room lifts the block slightly above the optical centre. */
+  padding-bottom: 112px;
   background: radial-gradient(110% 78% at 50% 0%, var(--landing-bg) 0%, var(--landing-soft) 100%);
 }
 
 .landing-hero-content {
   position: relative;
   z-index: 1;
-  padding-block: 56px 64px;
+  padding-block: 56px;
   text-align: center;
 }
 
-.landing-eyebrow {
-  font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
-  font-size: 11px;
-  line-height: 1.6;
-  letter-spacing: 0.12em;
-  color: var(--landing-muted);
-}
-
 .landing-hero-title {
-  margin: 28px 0 24px;
+  margin: 0;
   font-weight: 650;
-  line-height: 1.25;
-  letter-spacing: -0.045em;
-}
-
-.landing-hero-kicker {
-  display: block;
-  font-size: clamp(28px, 2.8vw, 40px);
-  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 
 .landing-hero-title strong {
   display: block;
-  margin-top: 8px;
-  font-size: clamp(44px, 4.9vw, 70px);
+  font-size: clamp(48px, 6.2vw, 104px);
   font-weight: 700;
-  line-height: 1.16;
+  line-height: 1.14;
+  letter-spacing: -0.01em;
 }
 
 .landing-description {
@@ -937,17 +1213,21 @@ onUnmounted(() => {
   text-wrap: pretty;
 }
 
-.landing-hero-description {
-  font-size: 18px;
-}
-
 .landing-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 12px;
-  margin-top: 32px;
+  margin-top: 84px;
+}
+
+/* Hero CTAs carry the first screen, so they get a slightly larger target than section CTAs. */
+.landing-hero .landing-btn {
+  min-height: 54px;
+  border-radius: 14px;
+  padding: 14px 28px;
+  font-size: 15px;
 }
 
 .landing-btn {
@@ -994,23 +1274,6 @@ onUnmounted(() => {
   font-size: 13px;
 }
 
-.landing-protocol-hint {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-  margin-top: 24px;
-  font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
-  font-size: 10px;
-  line-height: 1.8;
-  letter-spacing: 0.04em;
-  color: var(--landing-muted);
-}
-
-.landing-protocol-hint span:nth-child(even) {
-  opacity: 0.45;
-}
-
 /* ---------- Texture (pure CSS, no images) ---------- */
 
 .landing-texture {
@@ -1052,14 +1315,20 @@ onUnmounted(() => {
 
 /* ---------- Sections ---------- */
 
+/* Each section owns one screen: content is vertically centred and the next section
+   starts below the fold. Taller sections simply grow past the viewport. */
 .landing-section {
-  padding-block: 96px;
+  display: flex;
+  align-items: center;
+  min-height: calc(100vh - 5rem);
+  min-height: calc(100svh - 5rem);
+  padding-block: clamp(56px, 6vh, 88px);
   scroll-margin-top: 80px;
 }
 
 .landing-section-heading {
   max-width: 770px;
-  margin: 0 auto 40px;
+  margin: 0 auto 120px;
   text-align: center;
 }
 
@@ -1070,12 +1339,6 @@ onUnmounted(() => {
   line-height: 1.28;
   letter-spacing: -0.045em;
   text-wrap: balance;
-}
-
-.landing-small {
-  color: var(--landing-muted);
-  font-size: 12px;
-  line-height: 1.9;
 }
 
 /* ---------- Introduction ---------- */
@@ -1141,10 +1404,6 @@ onUnmounted(() => {
 .landing-badges a:hover {
   border-color: var(--landing-line-strong);
   color: var(--landing-ink);
-}
-
-.landing-intro-side > .landing-small {
-  margin-top: 24px;
 }
 
 /* ---------- Protocol panel ---------- */
@@ -1294,26 +1553,164 @@ onUnmounted(() => {
   }
 }
 
+/* ---------- Intro: SDK diff ---------- */
+
+.landing-sdk-panel {
+  min-width: 0;
+}
+
+.landing-sdk-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.landing-sdk-name {
+  border: 1px solid var(--landing-line);
+  border-radius: 5px;
+  padding: 2px 7px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  color: var(--landing-muted);
+  white-space: nowrap;
+}
+
+.landing-sdk-pre {
+  max-height: 340px;
+  margin-top: 0;
+}
+
+.landing-sdk-line {
+  display: block;
+  white-space: pre;
+  border-radius: 3px;
+  padding-inline: 6px;
+}
+
+.landing-sdk-line.is-ctx {
+  color: var(--landing-muted);
+}
+
+.landing-sdk-line.is-minus {
+  color: var(--landing-muted);
+  opacity: 0.5;
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.landing-sdk-line.is-plus {
+  color: var(--landing-ink);
+  background: color-mix(in srgb, var(--landing-ink) 8%, transparent);
+  box-shadow: inset 2px 0 0 var(--landing-ink);
+}
+
+/* ---------- Trust strip ---------- */
+
+/* ---------- Quickstart ---------- */
+
+.landing-quickstart-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  gap: 64px;
+  align-items: start;
+  margin-top: 56px;
+}
+
+.landing-steps {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.landing-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  border-top: 1px solid var(--landing-line);
+  padding: 20px 0;
+}
+
+.landing-steps li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.landing-step-index {
+  padding-top: 3px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--landing-muted);
+}
+
+.landing-steps h3 {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.landing-steps p {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.85;
+  color: var(--landing-muted);
+}
+
+.landing-quickstart-code {
+  min-width: 0;
+}
+
+.landing-quickstart-code pre {
+  max-height: 260px;
+}
+
+.landing-copy-btn {
+  border: 1px solid var(--landing-line);
+  border-radius: 7px;
+  background: var(--landing-bg);
+  padding: 5px 11px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--landing-muted);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.landing-copy-btn:hover {
+  border-color: var(--landing-line-strong);
+  color: var(--landing-ink);
+}
+
+/* ---------- Pricing ---------- */
+
+.landing-pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.landing-pricing-card {
+  padding: 28px;
+}
+
+.landing-pricing-card h3 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.landing-pricing-card p {
+  margin-top: 10px;
+  color: var(--landing-muted);
+  font-size: 13px;
+  line-height: 1.85;
+}
+
 /* ---------- Cards ---------- */
-
-.landing-advantages {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border-block: 1px solid var(--landing-line);
-  background: var(--landing-soft);
-}
-
-.landing-advantages > .landing-container {
-  position: relative;
-  z-index: 1;
-}
-
-.landing-texture--section::before {
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
-  opacity: 0.65;
-}
 
 .landing-advantages-grid {
   display: grid;
@@ -1429,20 +1826,11 @@ onUnmounted(() => {
   font-weight: 400;
 }
 
-.landing-model-note {
+/* Bottom-right action shared by the quickstart and migration sections. */
+.landing-section-action {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
+  justify-content: flex-end;
   margin-top: 28px;
-}
-
-.landing-model-note .landing-small {
-  max-width: 700px;
-}
-
-.landing-model-note .landing-btn {
-  flex-shrink: 0;
 }
 
 /* ---------- CTA & footer ---------- */
@@ -1451,7 +1839,12 @@ onUnmounted(() => {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: 480px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* A touch shorter than a full screen, so the closing block stays tight. */
+  min-height: calc(100vh - 5rem - 80px);
+  min-height: calc(100svh - 5rem - 80px);
   border-top: 1px solid var(--landing-line);
   background: var(--landing-soft);
   text-align: center;
@@ -1460,7 +1853,7 @@ onUnmounted(() => {
 .landing-cta-content {
   position: relative;
   z-index: 1;
-  padding-block: 96px;
+  padding-block: 56px;
 }
 
 .landing-cta .landing-heading {
@@ -1478,7 +1871,7 @@ onUnmounted(() => {
 }
 
 .landing-footer {
-  padding-block: 0 24px;
+  padding-block: 0 28px;
   background: var(--landing-soft);
 }
 
@@ -1542,10 +1935,6 @@ onUnmounted(() => {
   .landing-card {
     padding: 24px;
   }
-
-  .landing-hero {
-    min-height: 0;
-  }
 }
 
 @media (max-width: 639px) {
@@ -1558,7 +1947,7 @@ onUnmounted(() => {
   }
 
   .landing-section-heading {
-    margin-bottom: 32px;
+    margin-bottom: 96px;
   }
 
   .landing-heading {
@@ -1571,34 +1960,25 @@ onUnmounted(() => {
   }
 
   .landing-hero-content {
-    padding-block: 48px 72px;
+    padding-block: 48px;
   }
 
-  .landing-hero-kicker {
-    font-size: 32px;
+  .landing-hero {
+    padding-bottom: 64px;
   }
 
   .landing-hero-title strong {
     font-size: 40px;
   }
 
-  .landing-hero-description {
-    font-size: 15px;
-  }
-
   .landing-actions {
     flex-direction: column;
     align-items: stretch;
-    margin-top: 28px;
+    margin-top: 44px;
   }
 
   .landing-actions .landing-btn {
     width: 100%;
-  }
-
-  .landing-protocol-hint {
-    gap: 8px;
-    font-size: 9px;
   }
 
   .landing-advantages-grid,
@@ -1617,15 +1997,6 @@ onUnmounted(() => {
 
   .landing-model-card {
     min-height: 340px;
-  }
-
-  .landing-model-note {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .landing-model-note .landing-small {
-    order: 1;
   }
 
   .landing-protocol-toolbar {
@@ -1676,6 +2047,32 @@ onUnmounted(() => {
     align-items: flex-start;
     gap: 10px;
     padding: 20px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .landing-quickstart-grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+    margin-top: 40px;
+  }
+
+  .landing-pricing-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .landing-section-action .landing-btn {
+    width: 100%;
+  }
+
+  .landing-pricing-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-pricing-card {
+    padding: 22px;
   }
 }
 

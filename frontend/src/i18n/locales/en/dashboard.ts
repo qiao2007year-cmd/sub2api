@@ -312,6 +312,8 @@ export default {
       domestic: 'Includes DeepSeek, Kimi, Zhipu GLM and MiniMax',
       other: 'Includes Gemini, Grok, Antigravity, OpenCode and mixed groups'
     },
+    groupByPlatformHint: 'Grouped by upstream platform',
+    upstreamPlatformTag: 'Upstream {platform}',
     selectGroup: 'Select a group',
     statusLabel: 'Status',
     selectStatus: 'Select status',

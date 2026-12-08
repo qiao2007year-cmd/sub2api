@@ -4,18 +4,19 @@
 # 用法：make dev port=8090（也兼容 make dev 8099 / make dev PORT=8090，不传则使用下方 REMOTE_PORT 默认值）
 #
 # 流程：
-#   1. 提示输入 SSH 用户名（密码由 ssh 在连接时提示输入，脚本不保存密码）
-#   2. 后台建立隧道 127.0.0.1:8099 -> 隧道服务器 154.51.40.64 上的后端服务
+#   1. 提示输入 SSH 用户名（默认 ubuntu，直接回车沿用；密码由 ssh 在连接时提示输入，脚本不保存密码）
+#   2. 后台建立隧道 127.0.0.1:8099 -> 隧道服务器 192.6.121.127 上的后端服务
 #   3. 以 VITE_DEV_PROXY_TARGET=http://127.0.0.1:8099 启动 vite 开发服务器
 #   4. 前端退出（Ctrl+C）时自动关闭隧道
 set -euo pipefail
 
 # ===== 可按需修改的配置 =====
-TUNNEL_HOST="154.51.40.64"     # 隧道服务器地址
-SSH_PORT="9922"                # 隧道服务器 SSH 端口
+TUNNEL_HOST="192.6.121.127"    # 隧道服务器地址
+SSH_PORT="22"                  # 隧道服务器 SSH 端口
+SSH_USER="ubuntu"              # SSH 用户名（提示处直接回车沿用）
 LOCAL_PORT="8099"              # 本机访问后端的端口
 REMOTE_HOST="127.0.0.1"        # 后端服务在隧道服务器上的地址
-REMOTE_PORT="8099"             # 后端服务在隧道服务器上的端口
+REMOTE_PORT="8090"             # 后端服务在隧道服务器上的端口
 # ============================
 
 # 第一个参数：远程后端端口（可选），覆盖上方 REMOTE_PORT 默认值
@@ -31,8 +32,11 @@ cd "$(dirname "$0")/.."
 
 BACKEND_URL="http://127.0.0.1:${LOCAL_PORT}"
 
-# 1. 输入用户名；密码在 ssh 连接时由 ssh 自己提示，不在脚本中出现
-read -rp "SSH 用户名: " SSH_USER
+# 1. 输入用户名（直接回车沿用上方 SSH_USER 默认值）；密码在 ssh 连接时由 ssh 自己提示，不在脚本中出现
+read -rp "SSH 用户名 [${SSH_USER}]: " INPUT_USER
+if [ -n "${INPUT_USER:-}" ]; then
+  SSH_USER="$INPUT_USER"
+fi
 if [ -z "$SSH_USER" ]; then
   echo "错误：用户名不能为空"
   exit 1

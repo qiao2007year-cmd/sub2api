@@ -11,8 +11,8 @@ param($TarPath, $TargetHost)
 $ErrorActionPreference = 'Stop'
 
 # ===== 可按需修改的配置（与 scripts/build-docker.ps1 保持一致） =====
-$ServerHost = '154.51.40.64'   # 远端服务器地址
-$SshPort    = '9922'           # 远端 SSH 端口
+$ServerHost = '192.6.121.127'  # 远端服务器地址
+$SshPort    = '22'             # 远端 SSH 端口
 $RemoteDir  = '/data/docker-img' # 远端镜像存放目录
 # ============================
 

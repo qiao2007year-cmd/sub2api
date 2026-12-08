@@ -2,50 +2,69 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ===== shadcn-vue 语义色 token（亮/暗两套，取值对齐项目 teal/slate 主题）===== */
+/* ===== shadcn-vue 语义色 token =====
+ * 黑白极简语言（对齐 wukong.support 首页）：
+ * surface #fff / soft #f6f6f7 / ink #18181b / muted #55555d / line #e4e4e7
+ * 暗色 surface #161618 / soft #202024 / ink #f4f4f5 / muted #b3b3bd / line #343438
+ */
 :root {
-  --background: 220 43% 98%;
-  --foreground: 221 39% 11%;
+  --background: 240 6% 97%;
+  --foreground: 240 6% 10%;
   --card: 0 0% 100%;
-  --card-foreground: 221 39% 11%;
+  --card-foreground: 240 6% 10%;
   --popover: 0 0% 100%;
-  --popover-foreground: 221 39% 11%;
-  --primary: 173 80% 34%;
+  --popover-foreground: 240 6% 10%;
+  --primary: 240 6% 10%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 210 40% 96%;
-  --secondary-foreground: 221 39% 11%;
-  --muted: 210 40% 96%;
-  --muted-foreground: 215 16% 47%;
-  --accent: 210 40% 96%;
-  --accent-foreground: 221 39% 11%;
-  --destructive: 0 84% 60%;
+  --secondary: 240 5% 96%;
+  --secondary-foreground: 240 6% 10%;
+  --muted: 240 5% 96%;
+  --muted-foreground: 240 4% 36%;
+  --accent: 240 5% 96%;
+  --accent-foreground: 240 6% 10%;
+  --destructive: 0 72% 51%;
   --destructive-foreground: 0 0% 100%;
-  --border: 214 32% 91%;
-  --input: 214 32% 91%;
-  --ring: 173 80% 34%;
-  --radius: 0.5rem;
+  --border: 240 6% 90%;
+  --input: 240 6% 90%;
+  --ring: 240 6% 10%;
+  --radius: 0.75rem;
+
+  /* 页面级灰度（供自定义组件复用） */
+  --surface: #ffffff;
+  --surface-soft: #f6f6f7;
+  --ink: #18181b;
+  --ink-muted: #55555d;
+  --line: #e4e4e7;
+  --line-strong: #d4d4d8;
 }
 
 .dark {
-  --background: 222 47% 5%;
-  --foreground: 210 40% 96%;
-  --card: 222 47% 11%;
-  --card-foreground: 210 40% 96%;
-  --popover: 222 47% 11%;
-  --popover-foreground: 210 40% 96%;
-  --primary: 173 80% 40%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 217 33% 17%;
-  --secondary-foreground: 210 40% 96%;
-  --muted: 217 33% 17%;
-  --muted-foreground: 215 20% 65%;
-  --accent: 217 33% 17%;
-  --accent-foreground: 210 40% 96%;
-  --destructive: 0 84% 60%;
+  --background: 240 3% 9%;
+  --foreground: 240 5% 96%;
+  --card: 240 3% 11%;
+  --card-foreground: 240 5% 96%;
+  --popover: 240 3% 11%;
+  --popover-foreground: 240 5% 96%;
+  --primary: 240 5% 96%;
+  --primary-foreground: 240 6% 10%;
+  --secondary: 240 3% 14%;
+  --secondary-foreground: 240 5% 96%;
+  --muted: 240 3% 14%;
+  --muted-foreground: 240 4% 70%;
+  --accent: 240 3% 14%;
+  --accent-foreground: 240 5% 96%;
+  --destructive: 0 72% 51%;
   --destructive-foreground: 0 0% 100%;
-  --border: 217 33% 17%;
-  --input: 217 33% 17%;
-  --ring: 173 80% 40%;
+  --border: 240 3% 23%;
+  --input: 240 3% 23%;
+  --ring: 240 5% 96%;
+
+  --surface: #161618;
+  --surface-soft: #202024;
+  --ink: #f4f4f5;
+  --ink-muted: #b3b3bd;
+  --line: #343438;
+  --line-strong: #4a4a50;
 }
 
 @layer base {
@@ -63,8 +82,18 @@
   }
 
   body {
-    @apply bg-gray-50 text-gray-900 dark:bg-dark-950 dark:text-gray-100;
+    @apply bg-background text-foreground;
+    @apply font-sans;
     @apply min-h-screen;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* 标题沿用首页语言：更紧的字距、稍重的字重 */
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
   }
 
   /* 自定义滚动条 - 仅针对 Firefox，避免 Chrome 取消 webkit 的全局定制 */
@@ -119,25 +148,23 @@
   .btn {
     @apply inline-flex items-center justify-center gap-2;
     @apply rounded-xl px-4 py-2.5 text-sm font-medium;
-    @apply transition-all duration-200 ease-out;
-    @apply focus:outline-none focus:ring-2 focus:ring-primary-500/50 focus:ring-offset-2;
+    @apply transition-all duration-150 ease-out;
+    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background;
     @apply disabled:transform-none disabled:cursor-not-allowed disabled:opacity-50;
-    @apply active:scale-[0.98];
   }
 
   .btn-primary {
-    @apply bg-gradient-to-r from-primary-500 to-primary-600;
-    @apply text-white shadow-md shadow-primary-500/25;
-    @apply hover:from-primary-600 hover:to-primary-700 hover:shadow-lg hover:shadow-primary-500/30;
-    @apply dark:shadow-primary-500/20;
+    @apply bg-primary-600 text-white;
+    @apply hover:bg-primary-700;
+    @apply dark:bg-white dark:text-dark-950 dark:hover:bg-gray-200;
   }
 
   .btn-secondary {
-    @apply bg-white dark:bg-dark-800;
-    @apply text-gray-700 dark:text-gray-200;
-    @apply border border-gray-200 dark:border-dark-600;
-    @apply shadow-sm hover:bg-gray-50 dark:hover:bg-dark-700;
-    @apply hover:border-gray-300 dark:hover:border-dark-500;
+    @apply bg-white dark:bg-dark-900;
+    @apply text-gray-800 dark:text-gray-200;
+    @apply border border-gray-200 dark:border-dark-700;
+    @apply hover:bg-gray-50 dark:hover:bg-dark-800;
+    @apply hover:border-gray-300 dark:hover:border-dark-600;
   }
 
   .btn-ghost {
@@ -146,23 +173,18 @@
   }
 
   .btn-danger {
-    @apply bg-gradient-to-r from-red-500 to-red-600;
-    @apply text-white shadow-md shadow-red-500/25;
-    @apply hover:from-red-600 hover:to-red-700 hover:shadow-lg hover:shadow-red-500/30;
+    @apply bg-red-600 text-white;
+    @apply hover:bg-red-700;
   }
 
   .btn-success {
-    @apply bg-gradient-to-r from-emerald-500 to-emerald-600;
-    @apply text-white shadow-md shadow-emerald-500/25;
-    @apply hover:from-emerald-600 hover:to-emerald-700 hover:shadow-lg hover:shadow-emerald-500/30;
-    @apply dark:shadow-emerald-500/20;
+    @apply bg-emerald-600 text-white;
+    @apply hover:bg-emerald-700;
   }
 
   .btn-warning {
-    @apply bg-gradient-to-r from-amber-500 to-amber-600;
-    @apply text-white shadow-md shadow-amber-500/25;
-    @apply hover:from-amber-600 hover:to-amber-700 hover:shadow-lg hover:shadow-amber-500/30;
-    @apply dark:shadow-amber-500/20;
+    @apply bg-amber-500 text-white;
+    @apply hover:bg-amber-600;
   }
 
   .btn-stripe {
@@ -212,12 +234,12 @@
   /* ============ 输入框样式 ============ */
   .input {
     @apply w-full rounded-xl px-4 py-2.5 text-sm;
-    @apply bg-white dark:bg-dark-800;
-    @apply border border-gray-200 dark:border-dark-600;
+    @apply bg-white dark:bg-dark-900;
+    @apply border border-gray-200 dark:border-dark-700;
     @apply text-gray-900 dark:text-gray-100;
     @apply placeholder:text-gray-400 dark:placeholder:text-dark-400;
-    @apply transition-all duration-200;
-    @apply focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30;
+    @apply transition-all duration-150;
+    @apply focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-500/10;
     @apply disabled:cursor-not-allowed disabled:bg-gray-100 dark:disabled:bg-dark-900;
   }
 
@@ -258,41 +280,39 @@
 
   /* ============ 玻璃效果 ============ */
   .glass {
-    @apply bg-white/80 backdrop-blur-xl dark:bg-dark-800/80;
+    @apply bg-white/80 backdrop-blur-xl dark:bg-dark-900/80;
   }
 
   .glass-card {
-    @apply bg-white/70 dark:bg-dark-800/70;
+    @apply bg-white/80 dark:bg-dark-900/80;
     @apply backdrop-blur-xl;
     @apply rounded-2xl;
-    @apply border border-white/20 dark:border-dark-700/50;
-    @apply shadow-glass;
-    @apply transition-all duration-300;
+    @apply border border-gray-200/70 dark:border-dark-800;
+    @apply transition-all duration-200;
   }
 
   /* ============ 卡片样式 ============ */
   .card {
-    @apply bg-white dark:bg-dark-800/50;
-    @apply rounded-2xl;
-    @apply border border-gray-100 dark:border-dark-700/50;
-    @apply shadow-card;
-    @apply transition-all duration-300;
+    @apply bg-card text-card-foreground;
+    @apply rounded-[20px];
+    @apply border border-gray-200/80 dark:border-dark-800;
+    @apply shadow-[0_1px_2px_rgba(24,24,27,0.03)];
+    @apply transition-all duration-200;
   }
 
   .card-hover {
-    @apply hover:-translate-y-0.5 hover:shadow-card-hover;
-    @apply hover:border-gray-200 dark:hover:border-dark-600;
+    @apply hover:border-gray-300 dark:hover:border-dark-700;
+    @apply hover:shadow-[0_12px_32px_rgba(24,24,27,0.06)];
   }
 
   .card-glass {
-    @apply bg-white/70 dark:bg-dark-800/70;
+    @apply bg-white/75 dark:bg-dark-900/75;
     @apply backdrop-blur-xl;
-    @apply border border-white/20 dark:border-dark-700/50;
-    @apply shadow-glass;
+    @apply border border-gray-200/70 dark:border-dark-800;
   }
 
   .card-header {
-    @apply border-b border-gray-100 dark:border-dark-700;
+    @apply border-b border-gray-100 dark:border-dark-800;
     @apply px-6 py-4;
   }
 
@@ -301,7 +321,7 @@
   }
 
   .card-footer {
-    @apply border-t border-gray-100 dark:border-dark-700;
+    @apply border-t border-gray-100 dark:border-dark-800;
     @apply px-6 py-4;
   }
 
@@ -387,31 +407,32 @@
   /* ============ 徽章样式 ============ */
   .badge {
     @apply inline-flex items-center gap-1;
-    @apply rounded-full px-2.5 py-0.5 text-xs font-medium;
+    @apply rounded-[7px] px-2 py-0.5 text-xs font-medium;
+    @apply border border-transparent;
   }
 
   .badge-primary {
-    @apply bg-primary-100 text-primary-700 dark:bg-primary-900/30 dark:text-primary-400;
+    @apply bg-gray-900 text-white dark:bg-white dark:text-gray-900;
   }
 
   .badge-success {
-    @apply bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400;
+    @apply bg-emerald-50 text-emerald-700 dark:bg-emerald-900/25 dark:text-emerald-300;
   }
 
   .badge-warning {
-    @apply bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400;
+    @apply bg-amber-50 text-amber-700 dark:bg-amber-900/25 dark:text-amber-300;
   }
 
   .badge-danger {
-    @apply bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400;
+    @apply bg-red-50 text-red-700 dark:bg-red-900/25 dark:text-red-300;
   }
 
   .badge-gray {
-    @apply bg-gray-100 text-gray-700 dark:bg-dark-700 dark:text-dark-300;
+    @apply bg-gray-100 text-gray-600 dark:bg-dark-800 dark:text-dark-300;
   }
 
   .badge-purple {
-    @apply bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400;
+    @apply bg-purple-50 text-purple-700 dark:bg-purple-900/25 dark:text-purple-300;
   }
 
   /* ============ 下拉菜单 ============ */
@@ -618,9 +639,8 @@
   }
 
   .sidebar-link-active {
-    @apply bg-primary-50 dark:bg-primary-900/20;
-    @apply text-primary-600 dark:text-primary-400;
-    @apply hover:bg-primary-100 dark:hover:bg-primary-900/30;
+    @apply bg-gray-100 text-gray-900 dark:bg-dark-800 dark:text-white;
+    @apply hover:bg-gray-100 dark:hover:bg-dark-800;
   }
 
   .sidebar-section {
@@ -639,7 +659,7 @@
   }
 
   .page-title {
-    @apply text-2xl font-bold text-gray-900 dark:text-white;
+    @apply text-[26px] font-semibold leading-tight tracking-[-0.02em] text-gray-900 dark:text-white;
   }
 
   .page-description {
@@ -705,7 +725,7 @@
   }
 
   .progress-bar {
-    @apply h-full bg-gradient-to-r from-primary-500 to-primary-400;
+    @apply h-full bg-gray-900 dark:bg-white;
     @apply transition-all duration-300;
   }
 
@@ -796,7 +816,7 @@
 @layer utilities {
   /* 文字渐变 */
   .text-gradient {
-    @apply bg-gradient-to-r from-primary-500 to-accent-500 bg-clip-text text-transparent;
+    @apply text-gray-900 dark:text-white;
   }
 
   /* 玻璃效果 */
@@ -821,4 +841,112 @@
   .safe-bottom {
     padding-bottom: env(safe-area-inset-bottom);
   }
+}
+
+/* ==========================================================================
+ * 页面语言辅助类（与首页 landing 保持一致）
+ * ========================================================================== */
+@layer utilities {
+  /* 小号等宽标签，用于分区标题上方的 eyebrow */
+  .eyebrow {
+    font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+    font-size: 11px;
+    line-height: 1.6;
+    letter-spacing: 0.12em;
+    color: var(--ink-muted);
+  }
+
+  /* 页面主标题：更紧的字距，对齐首页 */
+  .display-title {
+    letter-spacing: -0.045em;
+    font-weight: 650;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .hairline {
+    border-color: var(--line);
+  }
+}
+
+/* ==========================================================================
+ * Element Plus 主题对齐：主色改为墨黑 / 暗色下反白，圆角与字体同首页一致。
+ * 说明：仅覆写 CSS 变量与少量填充类，不改变任何组件行为。
+ * ========================================================================== */
+:root {
+  --el-color-primary: #18181b !important;
+  --el-color-primary-light-3: #3f3f46 !important;
+  --el-color-primary-light-5: #71717a !important;
+  --el-color-primary-light-7: #a1a1aa !important;
+  --el-color-primary-light-8: #d4d4d8 !important;
+  --el-color-primary-light-9: #f4f4f5 !important;
+  --el-color-primary-dark-2: #09090b !important;
+  --el-border-radius-base: 10px !important;
+  --el-border-radius-small: 8px !important;
+  --el-border-radius-round: 999px !important;
+  --el-border-color: #e4e4e7 !important;
+  --el-border-color-light: #ececee !important;
+  --el-border-color-lighter: #f1f1f3 !important;
+  --el-text-color-primary: #18181b !important;
+  --el-text-color-regular: #3f3f46 !important;
+  --el-text-color-secondary: #71717a !important;
+  --el-text-color-placeholder: #a1a1aa !important;
+  --el-bg-color: #ffffff !important;
+  --el-bg-color-overlay: #ffffff !important;
+  --el-bg-color-page: #f6f6f7 !important;
+  --el-fill-color-blank: #ffffff !important;
+  --el-fill-color-light: #f6f6f7 !important;
+  --el-font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif !important;
+}
+
+html.dark {
+  --el-color-primary: #f4f4f5 !important;
+  --el-color-primary-light-3: #d4d4d8 !important;
+  --el-color-primary-light-5: #a1a1aa !important;
+  --el-color-primary-light-7: #52525b !important;
+  --el-color-primary-light-8: #3f3f46 !important;
+  --el-color-primary-light-9: #27272a !important;
+  --el-color-primary-dark-2: #ffffff !important;
+  --el-border-color: #343438 !important;
+  --el-border-color-light: #2c2c30 !important;
+  --el-border-color-lighter: #26262a !important;
+  --el-text-color-primary: #f4f4f5 !important;
+  --el-text-color-regular: #d4d4d8 !important;
+  --el-text-color-secondary: #a1a1aa !important;
+  --el-text-color-placeholder: #71717a !important;
+  --el-bg-color: #1c1c1f !important;
+  --el-bg-color-overlay: #1c1c1f !important;
+  --el-bg-color-page: #161618 !important;
+  --el-fill-color-blank: #1c1c1f !important;
+  --el-fill-color-light: #26262a !important;
+}
+
+/* 暗色下墨黑反白后，填充型控件的文字/勾选标记需要反过来 */
+html.dark .el-button--primary {
+  --el-button-text-color: #18181b;
+  --el-button-hover-text-color: #18181b;
+  --el-button-active-text-color: #18181b;
+  --el-button-disabled-text-color: #71717a;
+}
+
+html.dark .el-checkbox__input.is-checked .el-checkbox__inner::after,
+html.dark .el-checkbox__input.is-indeterminate .el-checkbox__inner::after {
+  border-color: #18181b;
+  background-color: #18181b;
+}
+
+html.dark .el-radio__input.is-checked .el-radio__inner::after {
+  background-color: #18181b;
+}
+
+html.dark .el-switch.is-checked .el-switch__core .el-switch__action {
+  background-color: #18181b;
+}
+
+html.dark .el-pagination.is-background .el-pager li.is-active {
+  color: #18181b;
+}
+
+html.dark .el-tag.el-tag--primary {
+  color: #18181b;
 }
