@@ -2,7 +2,7 @@
 # 用法：make dev port=8090（也兼容 make dev 8099 / make dev PORT=8090，不传则使用下方 $RemotePort 默认值）
 # 流程与 scripts/dev.sh 一致（Linux/macOS 使用 dev.sh）：
 #   1. 提示输入 SSH 用户名（默认 ubuntu，直接回车沿用；密码由 ssh 在连接时提示输入，脚本不保存密码）
-#   2. 后台建立隧道 127.0.0.1:8099 -> 隧道服务器 192.6.121.127 上的后端服务
+#   2. 后台建立隧道 127.0.0.1:8099 -> ubuntu@192.6.121.127:9922 上的后端服务 8090
 #   3. 以 VITE_DEV_PROXY_TARGET=http://127.0.0.1:8099 启动 vite 开发服务器
 #   4. 前端退出（Ctrl+C）时自动关闭隧道
 param([string]$BackendPort = '')
@@ -11,7 +11,7 @@ $ErrorActionPreference = 'Stop'
 
 # ===== 可按需修改的配置 =====
 $TunnelHost = '192.6.121.127'  # 隧道服务器地址
-$SshPort    = 22               # 隧道服务器 SSH 端口
+$SshPort    = 9922             # 隧道服务器 SSH 端口
 $SshUser    = 'ubuntu'         # SSH 用户名（提示处直接回车沿用）
 $LocalPort  = 8099             # 本机访问后端的端口
 $RemoteHost = '127.0.0.1'      # 后端服务在隧道服务器上的地址
