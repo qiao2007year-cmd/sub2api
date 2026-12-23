@@ -165,6 +165,14 @@ type SettingService struct {
 
 	channelMonitorRuntimeListenersMu sync.Mutex
 	channelMonitorRuntimeListeners   []func()
+
+	iqTestFeatureReader IQTestFeatureReader
+}
+
+// SetIQTestFeatureReader injects the IQ test feature switch reader. The setter
+// avoids a Wire dependency cycle between SettingService and IQTestService.
+func (s *SettingService) SetIQTestFeatureReader(r IQTestFeatureReader) {
+	s.iqTestFeatureReader = r
 }
 
 // DefaultPlatformQuotaSetting 单 platform 三档限额（nil = 沿用上层；0 = 显式禁用；>0 = 上限）
@@ -392,6 +400,19 @@ func (s *SettingService) GetAllSettings(ctx context.Context) (*SystemSettings, e
 // This is used for cache invalidation (e.g., HTML cache in frontend server)
 func (s *SettingService) SetOnUpdateCallback(callback func()) {
 	s.onUpdate = callback
+}
+
+// NotifyPublicSettingsChanged triggers the registered update callback so caches
+// derived from public settings (notably the embedded frontend HTML cache that
+// injects window.__APP_CONFIG__) are invalidated when feature state stored
+// outside the settings table changes, such as iq_test_config.
+func (s *SettingService) NotifyPublicSettingsChanged() {
+	if s == nil {
+		return
+	}
+	if s.onUpdate != nil {
+		s.onUpdate()
+	}
 }
 
 // SubscribeChannelMonitorRuntime registers a listener that is invoked after

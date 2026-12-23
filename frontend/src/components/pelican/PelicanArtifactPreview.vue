@@ -1,6 +1,6 @@
 <template>
   <div ref="shellRef" class="pelican-preview" :class="{ 'pelican-preview-embedded': embedded }">
-    <div class="pelican-preview-toolbar">
+    <div v-if="showToolbar" class="pelican-preview-toolbar">
       <div v-if="!embedded" class="text-xs text-gray-500 dark:text-dark-400">
         {{ t('pelican.play') }}
       </div>
@@ -17,7 +17,7 @@
       </div>
     </div>
 
-    <div v-if="prepared" ref="stageRef" class="pelican-preview-stage" :class="{ 'pelican-preview-fitted': fitContent }">
+    <div v-if="prepared" ref="stageRef" class="pelican-preview-stage" :class="{ 'pelican-preview-fitted': fitContent }" :style="stageStyle">
       <iframe
         v-if="!fitContent || stageReady"
         :key="frameKey"
@@ -49,18 +49,17 @@ const props = withDefaults(
     allowNewTab?: boolean
     embedded?: boolean
     fitContent?: boolean
+    aspectRatio?: string
+    showToolbar?: boolean
   }>(),
-  { title: 'Pelican animation', allowNewTab: true, embedded: false, fitContent: false }
+  { title: 'Pelican animation', allowNewTab: true, embedded: false, fitContent: false, aspectRatio: '16 / 10', showToolbar: true }
 )
 
 const { t } = useI18n()
+const stageStyle = computed<CSSProperties>(() => ({ '--pelican-aspect-ratio': props.aspectRatio } as CSSProperties))
 const shellRef = ref<HTMLElement | null>(null)
 const stageRef = ref<HTMLElement | null>(null)
 const stageSize = ref({ width: 0, height: 0 })
-// The fitted frame must never be laid out at scale(0): a frame first painted
-// with an empty rect loads its document as hidden (rAF suspended), leaving
-// JS-driven artwork blank until the iframe element is recreated by replay.
-const stageReady = ref(false)
 let resizeObserver: ResizeObserver | undefined
 const frameKey = ref(0)
 // Read the host nonce synchronously so the very first srcdoc already carries
@@ -68,21 +67,51 @@ const frameKey = ref(0)
 const scriptNonce = ref<string | undefined>(document.querySelector<HTMLScriptElement>('script[nonce]')?.nonce || undefined)
 
 const prepared = computed(() =>
-  props.html ? prepareArtifactDocument(props.html, scriptNonce.value, props.fitContent) : ''
+  props.html ? prepareArtifactDocument(props.html, scriptNonce.value) : ''
+)
+
+function parseAspectRatio(value: string): number {
+  const parts = value.split('/').map(part => Number(part.trim()))
+  if (parts.length === 2 && Number.isFinite(parts[0]) && Number.isFinite(parts[1]) && parts[0] > 0 && parts[1] > 0) {
+    return parts[0] / parts[1]
+  }
+  const numeric = Number(value)
+  return Number.isFinite(numeric) && numeric > 0 ? numeric : 16 / 10
+}
+
+const frameScale = computed(() => {
+  if (!props.fitContent) return 1
+  const width = 1280
+  const height = Math.round(width / parseAspectRatio(props.aspectRatio))
+  return Math.min(stageSize.value.width / width, stageSize.value.height / height)
+})
+
+// The fitted frame must never be laid out at scale(0): an iframe first painted
+// with an empty rect loads its document as hidden (rAF suspended), leaving
+// JS-driven artwork blank until the iframe element is recreated by replay.
+// Require both dimensions to be positive before mounting the iframe.
+const stageReady = computed(() =>
+  !props.fitContent || (stageSize.value.width > 0 && stageSize.value.height > 0 && frameScale.value > 0)
 )
 
 const frameStyle = computed<CSSProperties | undefined>(() => {
   if (!props.fitContent) return undefined
-  const width = 1280, height = 800
-  const scale = Math.min(stageSize.value.width / width, stageSize.value.height / height) || 0
-  return { width: `${width}px`, height: `${height}px`, transform: `translate(-50%, -50%) scale(${scale})` }
+  const width = 1280
+  const height = Math.round(width / parseAspectRatio(props.aspectRatio))
+  return { width: `${width}px`, height: `${height}px`, transform: `translate(-50%, -50%) scale(${frameScale.value})` }
 })
+
+// Recreate the iframe whenever the source document changes so switching
+// history/run entries always reloads the sandboxed srcdoc cleanly.
+watch(
+  () => [props.html, props.fitContent, props.aspectRatio] as const,
+  () => { frameKey.value += 1 }
+)
 
 function measureStage() {
   const stage = stageRef.value
   if (!stage) return
   stageSize.value = { width: stage.clientWidth, height: stage.clientHeight }
-  if (stageSize.value.width > 0) stageReady.value = true
 }
 
 watch(stageRef, stage => {
@@ -184,7 +213,7 @@ function openNewTab(): void {
 .pelican-preview-stage {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: var(--pelican-aspect-ratio, 16 / 10);
   max-height: 70vh;
   overflow: hidden;
   border: 1px solid rgb(229 231 235);

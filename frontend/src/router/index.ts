@@ -7,7 +7,7 @@ import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { redirectLegacyAccounts, redirectLegacyGroups } from '@/views/admin/resourcePoolRoute'
 import { useAuthStore } from '@/stores/auth'
 import { useAppStore } from '@/stores/app'
-import { isPelicanVisible } from '@/utils/featureFlags'
+import { isIqTestVisible, isPelicanVisible } from '@/utils/featureFlags'
 import { useAdminSettingsStore } from '@/stores/adminSettings'
 import { useAdminComplianceStore } from '@/stores/adminCompliance'
 import { useNavigationLoadingState } from '@/composables/useNavigationLoading'
@@ -29,6 +29,7 @@ const routes: RouteRecordRaw[] = [
       { path: 'pelican', name: 'OperationsPelican', component: () => import('@/views/operations/OperationsWallView.vue'), meta: { requiresAuth: true, requiresAdmin: true, titleKey: 'operationsConsole.wall' } },
       { path: 'config', name: 'OperationsConfig', component: () => import('@/views/operations/OperationsConfigView.vue'), meta: { requiresAuth: true, requiresAdmin: true, titleKey: 'operationsConsole.config' } },
       { path: 'group-cache', name: 'OperationsGroupCache', component: () => import('@/views/operations/OperationsGroupCacheView.vue'), meta: { requiresAuth: true, requiresAdmin: true, titleKey: 'operationsConsole.groupCache' } },
+      { path: 'affiliate-rebate', name: 'OperationsAffiliateRebate', component: () => import('@/views/operations/OperationsAffiliateRebateView.vue'), meta: { requiresAuth: true, requiresAdmin: true, titleKey: 'operationsConsole.affiliateRebate' } },
       { path: 'account-maintenance', name: 'OperationsAccountMaintenance', component: () => import('@/views/operations/OperationsAccountMaintenanceView.vue'), meta: { requiresAuth: true, requiresAdmin: true, titleKey: 'operationsConsole.accountMaintenance' } },
       {
         path: 'rewards', name: 'OperationsRewards',
@@ -263,6 +264,31 @@ const routes: RouteRecordRaw[] = [
     }
   },
   {
+    path: '/iq-test',
+    name: 'IqTest',
+    component: () => import('@/views/user/IqTestView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiresAdmin: false,
+      requiresIqTest: true,
+      title: 'GPT IQ test',
+      titleKey: 'iqTest.title',
+      descriptionKey: 'iqTest.description'
+    }
+  },
+  {
+    path: '/admin/iq-test',
+    name: 'AdminIqTest',
+    component: () => import('@/views/admin/IqTestAdminView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiresAdmin: true,
+      title: 'IQ test management',
+      titleKey: 'iqTest.admin.title',
+      descriptionKey: 'iqTest.admin.description'
+    }
+  },
+  {
     path: '/batch-image',
     name: 'BatchImageGuide',
     alias: '/docs/batch-image',
@@ -416,7 +442,7 @@ const routes: RouteRecordRaw[] = [
       requiresAuth: false,
       requiresAdmin: false,
       title: 'Payment Result',
-      titleKey: 'payment.result.success',
+      titleKey: 'payment.result.title',
       requiresPayment: false
     }
   },
@@ -1027,7 +1053,7 @@ router.beforeEach(async (to, _from, next) => {
   // 公共设置可能尚未加载（App.vue 的 onMounted 异步拉取晚于首次导航，且纯静态部署
   // 无 __APP_CONFIG__ 注入）。此时 cachedPublicSettings 为空会把 payment/risk_control
   // 误判为“未启用”而错误拦截，故这里先确保设置加载完成。
-  if ((to.meta.requiresPayment || to.meta.requiresRiskControl || to.meta.requiresSubscription || to.meta.requiresPelican || to.meta.requiresFeedback) && !appStore.publicSettingsLoaded) {
+  if ((to.meta.requiresPayment || to.meta.requiresRiskControl || to.meta.requiresSubscription || to.meta.requiresPelican || to.meta.requiresFeedback || to.meta.requiresIqTest) && !appStore.publicSettingsLoaded) {
     try {
       await appStore.fetchPublicSettings()
     } catch (error) {
@@ -1038,6 +1064,7 @@ router.beforeEach(async (to, _from, next) => {
   // Only an explicit value from successfully loaded settings can disable a route.
   if (
     (to.meta.requiresPelican && !isPelicanVisible(appStore.cachedPublicSettings, authStore.isAdmin)) ||
+    (to.meta.requiresIqTest && !isIqTestVisible(appStore.cachedPublicSettings, authStore.isAdmin)) ||
     (to.meta.requiresFeedback && appStore.cachedPublicSettings?.feedback_enabled === false)
   ) {
     next(authStore.isAdmin ? '/admin/dashboard' : '/dashboard')

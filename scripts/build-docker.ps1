@@ -5,6 +5,7 @@
 #   3. docker save 导出 tar 到本地 dist/ 目录（已被 gitignore）
 #   4. 上传 tar 到远端服务器 /data/docker-img/ 目录
 #      （直接通过 scp 上传到已有目录）
+param($TargetPlatform = $env:TARGET_PLATFORM)
 $ErrorActionPreference = 'Stop'
 
 # ===== 可按需修改的配置 =====
@@ -12,6 +13,9 @@ $ServerHost = '192.6.121.127'  # 远端服务器地址
 $SshPort    = '22'             # 远端 SSH 端口
 $RemoteDir  = '/data/docker-img' # 远端镜像存放目录
 $ImageName  = 'sub2api'        # 镜像名
+# 上传走代理：SSH 本身不支持 HTTP 代理，经 nc 的 HTTP CONNECT 隧道转发；置空则直连
+$ProxyHost  = ''               # 代理地址（192.6.121.127 直连可达，留空不走代理）
+$ProxyPort  = ''               # 代理端口
 # 构建期代理：容器里的 127.0.0.1 是 docker 虚拟机自己，够不到 Windows 上的代理，
 # 故走 Docker Desktop 的内网转发 http.docker.internal:3128（再转到宿主代理 7890）；
 # 置空则直连（本机实测直连与转发都可用）
@@ -46,6 +50,9 @@ New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 
 Write-Host ''
 Write-Host "==> 目标镜像：$Tag"
+if ($TargetPlatform) {
+    Write-Host "==> 目标平台：$TargetPlatform"
+}
 Write-Host "==> 本地产物：$TarPath"
 Write-Host ''
 
@@ -93,6 +100,9 @@ Write-Host "==> docker build -t $Tag $WslRepo"
 Write-Host '    （首次构建需下载基础镜像与依赖，耗时较长）'
 Write-Host ''
 $buildArgs = @('docker', 'build')
+if ($TargetPlatform) {
+    $buildArgs += @('--platform', $TargetPlatform)
+}
 if ($BuildProxy) {
     $buildArgs += @(
         '--network=host',
@@ -119,10 +129,19 @@ if ($LASTEXITCODE -ne 0) {
 $TarSize = '{0:N1} MB' -f ((Get-Item $TarPath).Length / 1MB)
 Write-Host "==> 镜像已导出：$TarPath（$TarSize）"
 
-# 8. 上传到已有的远端目录
+# 8. 上传到已有的远端目录（经代理建立 SSH 连接）
+$sshProxyArgs = @()
+if ($ProxyHost -and $ProxyPort) {
+    $ncExe = (Get-Command nc -ErrorAction SilentlyContinue).Source
+    if (-not $ncExe) {
+        Write-Host '错误：未找到 nc 命令，无法经代理建立 SSH 连接'
+        exit 1
+    }
+    $sshProxyArgs = @('-o', "ProxyCommand=$ncExe -X connect -x ${ProxyHost}:${ProxyPort} %h %p")
+}
 Write-Host ''
-Write-Host "==> 上传 $TarName -> ${SshUser}@${ServerHost}:$RemoteDir/（会提示输入密码）"
-& $scpExe -P $SshPort -o 'StrictHostKeyChecking=accept-new' $TarPath "${SshUser}@${ServerHost}:${RemoteDir}/"
+Write-Host "==> 上传 $TarName -> ${SshUser}@${ServerHost}:$RemoteDir/（经代理 ${ProxyHost}:${ProxyPort}，会提示输入密码）"
+& $scpExe -P $SshPort @sshProxyArgs -o 'StrictHostKeyChecking=accept-new' $TarPath "${SshUser}@${ServerHost}:${RemoteDir}/"
 if ($LASTEXITCODE -ne 0) {
     Write-Host '错误：上传失败'
     exit 1

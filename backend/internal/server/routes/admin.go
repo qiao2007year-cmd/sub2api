@@ -38,7 +38,9 @@ func RegisterAdminRoutes(
 		registerAdminComplianceRoutes(admin, h)
 
 		registerOperationsPelicanRoutes(admin, h)
+		registerIQTestAdminRoutes(admin, h)
 		registerOperationsGroupCacheRoutes(admin, h)
+		registerOperationsAffiliateRebateRoutes(admin, h)
 
 		// 仪表盘
 		registerDashboardRoutes(admin, h)
