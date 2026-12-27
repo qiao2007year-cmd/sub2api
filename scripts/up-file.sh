@@ -50,7 +50,7 @@ fi
 if [ ! -f "$TAR_PATH" ]; then
     echo "错误：找不到 tar 文件：$TAR_PATH"
     echo '用法：make up-file [tar文件路径] [host=地址:端口]（不带 tar 自动上传 dist/ 下最新的 tar，host 缺省用内置服务器）'
-    echo '      例如：make up-file dist/sub2api-0.2.19-20260101-1200.tar'
+    echo '      例如：make up-file dist/zcodex-0.2.31-175701.tar'
     echo '      例如：make up-file host=192.168.0.2:8888'
     exit 1
 fi
@@ -61,7 +61,8 @@ echo ""
 echo "==> 上传文件：${TAR_PATH}（${TAR_SIZE}）"
 
 # 2. 输入用户名；密码在 ssh/scp 连接时由其自己提示，不在脚本中出现
-read -rp 'SSH 用户名: ' SSH_USER
+read -rp 'SSH 用户名 [root]: ' SSH_USER
+SSH_USER="${SSH_USER:-root}"
 if [ -z "${SSH_USER// /}" ]; then
     echo '错误：用户名不能为空'
     exit 1

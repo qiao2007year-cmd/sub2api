@@ -2,7 +2,7 @@
 # make build-docker (Linux/macOS)：使用本机 Docker 打包镜像，并上传到远端服务器。
 # 流程（与 scripts/build-docker.ps1 一致，Windows 使用 .ps1 版本）：
 #   1. 提示输入 SSH 用户名（密码由 scp 在连接时提示输入，脚本不保存密码）
-#   2. 用 Docker 构建镜像 sub2api:<版本号>（版本号取 backend/cmd/server/VERSION）
+#   2. 用 Docker 构建镜像 zcodex:<版本号>-<hhmmss>（版本号取 backend/cmd/server/VERSION）
 #   3. docker save 导出 tar 到本地 dist/ 目录（已被 gitignore）
 #   4. 上传 tar 到远端服务器 /data/docker-img/ 目录
 #      （直接通过 scp 上传到已有目录）
@@ -12,7 +12,7 @@ set -euo pipefail
 SERVER_HOST='192.6.121.127'     # 远端服务器地址
 SSH_PORT='22'                   # 远端 SSH 端口
 REMOTE_DIR='/data/docker-img'   # 远端镜像存放目录
-IMAGE_NAME='sub2api'            # 镜像名
+IMAGE_NAME='zcodex'             # 镜像名
 # 目标平台：置空按本机架构构建；make build-arm 会设为 linux/amd64，在 ARM 机器上交叉构建 x86 镜像
 TARGET_PLATFORM="${TARGET_PLATFORM:-}"
 # 上传走代理：SSH 本身不支持 HTTP 代理，经 nc 的 HTTP CONNECT 隧道转发；置空则直连
@@ -29,7 +29,8 @@ cd "$(dirname "$0")/.."
 REPO_ROOT="$(pwd)"
 
 # 1. 输入用户名；密码在 scp 连接时由其自己提示，不在脚本中出现
-read -rp 'SSH 用户名: ' SSH_USER
+read -rp 'SSH 用户名 [root]: ' SSH_USER
+SSH_USER="${SSH_USER:-root}"
 if [ -z "${SSH_USER// /}" ]; then
     echo '错误：用户名不能为空'
     exit 1
@@ -41,9 +42,10 @@ if [ -f backend/cmd/server/VERSION ]; then
     v="$(tr -d '[:space:]' < backend/cmd/server/VERSION)"
     [ -n "$v" ] && VERSION="$v"
 fi
-TIMESTAMP="$(date +%Y%m%d-%H%M)"
-TAG="${IMAGE_NAME}:${VERSION}"
-TAR_NAME="${IMAGE_NAME}-${VERSION}-${TIMESTAMP}.tar"
+TIMESTAMP="$(date +%H%M%S)"
+VERSION_TAG="${VERSION}-${TIMESTAMP}"
+TAG="${IMAGE_NAME}:${VERSION_TAG}"
+TAR_NAME="${IMAGE_NAME}-${VERSION_TAG}.tar"
 OUT_DIR="${REPO_ROOT}/dist"
 TAR_PATH="${OUT_DIR}/${TAR_NAME}"
 mkdir -p "$OUT_DIR"
@@ -92,6 +94,12 @@ docker save -o "$TAR_PATH" "$TAG"
 TAR_SIZE="$(du -h "$TAR_PATH" | cut -f1)"
 echo "==> 镜像已导出：${TAR_PATH}（${TAR_SIZE}）"
 
+# SKIP_UPLOAD=1 时只构建并导出 tar，不上传（之后可执行 make up-file 手工上传）
+if [ "${SKIP_UPLOAD:-}" = "1" ]; then
+    echo '==> 已跳过上传（SKIP_UPLOAD=1），稍后可执行 make up-file 上传'
+    exit 0
+fi
+
 # 6. 上传到已有的远端目录（经代理建立 SSH 连接）
 SSH_PROXY_OPT=()
 if [ -n "${PROXY_HOST}" ] && [ -n "${PROXY_PORT}" ]; then
@@ -108,4 +116,4 @@ scp -P "${SSH_PORT}" "${SSH_PROXY_OPT[@]}" -o StrictHostKeyChecking=accept-new "
 echo ""
 echo '==> 完成！可在服务器上加载镜像：'
 echo "    docker load -i ${REMOTE_DIR}/${TAR_NAME}"
-echo "    docker tag ${IMAGE_NAME}:${VERSION} ${IMAGE_NAME}:latest   # 如需 latest 标签"
+echo "    docker tag ${TAG} ${IMAGE_NAME}:latest   # 如需 latest 标签"

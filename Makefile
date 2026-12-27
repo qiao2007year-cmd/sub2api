@@ -127,7 +127,7 @@ ensure-env: ## 检查构建环境（Go/Node/pnpm/前端依赖），缺失时自�
 endif
 
 ifneq ($(OS),Windows_NT)
-build: ## 用 Docker 构建镜像 sub2api:<版本号>（当前主机架构，不导出/不上传）
+build: ## 用 Docker 构建镜像 zcodex:<版本号>-<hhmmss>（当前主机架构，不导出/不上传）
 	@bash scripts/build-image.sh
 else
 build: build-backend build-frontend ## 编译前后端（后端 + 前端）

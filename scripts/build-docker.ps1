@@ -1,7 +1,7 @@
 ﻿# make build-docker (Windows)：使用 WSL 里的 Docker 打包镜像，并上传到远端服务器。
 # 流程（与 scripts/build-docker.sh 一致，Linux/macOS 使用 .sh 版本）：
 #   1. 提示输入 SSH 用户名（密码由 scp 在连接时提示输入，脚本不保存密码）
-#   2. 用 WSL Docker 构建镜像 sub2api:<版本号>（版本号取 backend/cmd/server/VERSION）
+#   2. 用 WSL Docker 构建镜像 zcodex:<版本号>-<hhmmss>（版本号取 backend/cmd/server/VERSION）
 #   3. docker save 导出 tar 到本地 dist/ 目录（已被 gitignore）
 #   4. 上传 tar 到远端服务器 /data/docker-img/ 目录
 #      （直接通过 scp 上传到已有目录）
@@ -12,7 +12,7 @@ $ErrorActionPreference = 'Stop'
 $ServerHost = '192.6.121.127'  # 远端服务器地址
 $SshPort    = '22'             # 远端 SSH 端口
 $RemoteDir  = '/data/docker-img' # 远端镜像存放目录
-$ImageName  = 'sub2api'        # 镜像名
+$ImageName  = 'zcodex'         # 镜像名
 # 上传走代理：SSH 本身不支持 HTTP 代理，经 nc 的 HTTP CONNECT 隧道转发；置空则直连
 $ProxyHost  = ''               # 代理地址（192.6.121.127 直连可达，留空不走代理）
 $ProxyPort  = ''               # 代理端口
@@ -28,11 +28,8 @@ Set-Location (Join-Path $PSScriptRoot '..')
 $RepoRoot = (Get-Location).Path
 
 # 1. 输入用户名；密码在 scp 连接时由其自己提示，不在脚本中出现
-$SshUser = Read-Host 'SSH 用户名'
-if ([string]::IsNullOrWhiteSpace($SshUser)) {
-    Write-Host '错误：用户名不能为空'
-    exit 1
-}
+$SshUser = Read-Host 'SSH 用户名 [root]'
+if ([string]::IsNullOrWhiteSpace($SshUser)) { $SshUser = 'root' }
 
 # 2. 版本号：backend/cmd/server/VERSION，读取失败回退 dev
 $Version = 'dev'
@@ -41,9 +38,10 @@ if (Test-Path $VersionFile) {
     $v = (Get-Content $VersionFile -Raw).Trim()
     if ($v) { $Version = $v }
 }
-$Timestamp = Get-Date -Format 'yyyyMMdd-HHmm'
-$Tag = "${ImageName}:${Version}"
-$TarName = "${ImageName}-${Version}-${Timestamp}.tar"
+$Timestamp = Get-Date -Format 'HHmmss'
+$VersionTag = "${Version}-${Timestamp}"
+$Tag = "${ImageName}:${VersionTag}"
+$TarName = "${ImageName}-${VersionTag}.tar"
 $OutDir = Join-Path $RepoRoot 'dist'
 $TarPath = Join-Path $OutDir $TarName
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
@@ -129,6 +127,12 @@ if ($LASTEXITCODE -ne 0) {
 $TarSize = '{0:N1} MB' -f ((Get-Item $TarPath).Length / 1MB)
 Write-Host "==> 镜像已导出：$TarPath（$TarSize）"
 
+# SKIP_UPLOAD=1 时只构建并导出 tar，不上传（之后可执行 make up-file 手工上传）
+if ($env:SKIP_UPLOAD -eq '1') {
+    Write-Host '==> 已跳过上传（SKIP_UPLOAD=1），稍后可执行 make up-file 上传'
+    exit 0
+}
+
 # 8. 上传到已有的远端目录（经代理建立 SSH 连接）
 $sshProxyArgs = @()
 if ($ProxyHost -and $ProxyPort) {
@@ -150,4 +154,4 @@ if ($LASTEXITCODE -ne 0) {
 Write-Host ''
 Write-Host '==> 完成！可在服务器上加载镜像：'
 Write-Host "    docker load -i $RemoteDir/$TarName"
-Write-Host "    docker tag ${ImageName}:${Version} ${ImageName}:latest   # 如需 latest 标签"
+Write-Host "    docker tag ${Tag} ${ImageName}:latest   # 如需 latest 标签"

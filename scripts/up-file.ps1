@@ -47,7 +47,7 @@ if (Test-Path $TarPath -PathType Container) {
     if (-not (Test-Path $TarPath -PathType Leaf)) {
         Write-Host "错误：找不到 tar 文件：$TarPath"
         Write-Host '用法：make up-file [tar文件路径] [host=地址:端口]（不带 tar 自动上传 dist/ 下最新的 tar，host 缺省用内置服务器）'
-        Write-Host '      例如：make up-file dist/sub2api-0.2.19-20260101-1200.tar'
+        Write-Host '      例如：make up-file dist/zcodex-0.2.31-175701.tar'
         Write-Host '      例如：make up-file host=192.168.0.2:8888'
         exit 1
     }
@@ -60,11 +60,8 @@ Write-Host ''
 Write-Host "==> 上传文件：$($TarItem.FullName)（$TarSize）"
 
 # 2. 输入用户名；密码在 ssh/scp 连接时由其自己提示，不在脚本中出现
-$SshUser = Read-Host 'SSH 用户名'
-if ([string]::IsNullOrWhiteSpace($SshUser)) {
-    Write-Host '错误：用户名不能为空'
-    exit 1
-}
+$SshUser = Read-Host 'SSH 用户名 [root]'
+if ([string]::IsNullOrWhiteSpace($SshUser)) { $SshUser = 'root' }
 
 # 3. 解析 ssh/scp：32 位 PowerShell 下 System32 会被 WoW64 重定向到 SysWOW64，
 #    需回退到 Sysnative 访问真实 System32（与 build-docker.ps1 一致）

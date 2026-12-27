@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# make build：在本机用 Docker 构建镜像 sub2api:<版本号>（不导出 tar、不上传服务器）。
+# make build：在本机用 Docker 构建镜像 zcodex:<版本号>-<hhmmss>（不导出 tar、不上传服务器）。
 # 流程：
 #   1. 读取版本号（backend/cmd/server/VERSION，读取失败回退 dev）
 #   2. 检查 Docker 是否可用
@@ -7,7 +7,7 @@
 set -euo pipefail
 
 # ===== 可按需修改的配置 =====
-IMAGE_NAME='sub2api'            # 镜像名
+IMAGE_NAME='zcodex'             # 镜像名
 # 目标平台：置空按本机架构构建；例如 linux/amd64
 TARGET_PLATFORM="${TARGET_PLATFORM:-}"
 # 构建期代理（可选）：例如 http://127.0.0.1:7897；置空则直连
@@ -26,7 +26,8 @@ if [ -f backend/cmd/server/VERSION ]; then
     v="$(tr -d '[:space:]' < backend/cmd/server/VERSION)"
     [ -n "$v" ] && VERSION="$v"
 fi
-TAG="${IMAGE_NAME}:${VERSION}"
+TIMESTAMP="$(date +%H%M%S)"
+TAG="${IMAGE_NAME}:${VERSION}-${TIMESTAMP}"
 
 echo ""
 echo "==> 目标镜像：${TAG}"
