@@ -8,6 +8,7 @@
 - **前端**：Vue 3 + TypeScript + Vite + Tailwind，包管理只用 **pnpm**（不是 npm），代码在 `frontend/`。
 - **变更流程**：较大的功能先在 `openspec/changes/` 下写提案（proposal / design / tasks），再动手实现。
 - **提交信息**：Conventional Commits + 中文描述，如 `feat(frontend): xxx`、`fix(backend): xxx`。
+- **Git 分支**：个人开发，只使用 `main` 主分支；后续开发、提交、推送都直接在 `main` 上进行，不再新建分支。
 
 ## 一、前端规范（重点）
 
