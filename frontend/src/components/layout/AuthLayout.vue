@@ -4,20 +4,20 @@
     <div class="auth-backdrop" aria-hidden="true"></div>
 
     <!-- Content Container -->
-    <div class="relative z-10 w-full max-w-md">
+    <div class="relative z-10 w-full max-w-[420px]">
       <!-- Logo/Brand -->
-      <div class="mb-8 text-center">
+      <div class="mb-7 text-center">
         <!-- Custom Logo or Default Logo -->
         <template v-if="settingsLoaded">
           <div
-            class="mb-4 inline-flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-dark-700 dark:bg-dark-900"
+            class="mb-4 inline-flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-[0_1px_2px_rgba(9,9,11,0.04),0_8px_20px_-12px_rgba(9,9,11,0.18)] dark:border-dark-700 dark:bg-dark-900"
           >
             <img :src="siteLogo || '/logo.svg'" alt="Logo" class="h-full w-full object-contain" />
           </div>
-          <h1 class="display-title mb-2 text-3xl text-gray-900 dark:text-white">
+          <h1 class="display-title text-[28px] font-semibold text-gray-900 dark:text-white">
             {{ siteName }}
           </h1>
-          <p class="text-sm text-gray-500 dark:text-dark-400">
+          <p v-if="showSubtitle" class="mt-1.5 text-[13px] text-gray-500 dark:text-dark-400">
             {{ siteSubtitle }}
           </p>
         </template>
@@ -25,7 +25,7 @@
 
       <!-- Card Container -->
       <div
-        class="rounded-[20px] border border-gray-200 bg-white p-8 shadow-[0_1px_2px_rgba(24,24,27,0.04)] dark:border-dark-800 dark:bg-dark-900"
+        class="rounded-2xl border border-gray-200/80 bg-white p-6 shadow-[0_1px_2px_rgba(9,9,11,0.04),0_16px_40px_-24px_rgba(9,9,11,0.16)] dark:border-dark-700 dark:bg-dark-900 sm:p-8"
       >
         <slot />
       </div>
@@ -36,7 +36,7 @@
       </div>
 
       <!-- Copyright -->
-      <div class="mt-8 text-center text-xs text-gray-400 dark:text-dark-500">
+      <div class="mt-7 text-center text-xs text-gray-400 dark:text-dark-500">
         &copy; {{ currentYear }} {{ siteName }}. All rights reserved.
       </div>
     </div>
@@ -45,15 +45,24 @@
 
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/stores'
 import { sanitizeUrl } from '@/utils/url'
 
 const appStore = useAppStore()
+const { t } = useI18n()
 
-const siteName = computed(() => appStore.siteName || 'Sub2API')
+const siteName = computed(() => appStore.siteName || 'zCodex')
 const siteLogo = computed(() => sanitizeUrl(appStore.siteLogo || '', { allowRelative: true, allowDataUrl: true }))
-const siteSubtitle = computed(() => appStore.cachedPublicSettings?.site_subtitle || 'Subscription to API Conversion Platform')
+const siteSubtitle = computed(() => appStore.cachedPublicSettings?.site_subtitle?.trim() || 'AI API Gateway')
 const settingsLoaded = computed(() => appStore.publicSettingsLoaded)
+// 后台站点副标题常被设为“欢迎回来”一类问候语，与登录/注册卡片标题重复时不再展示
+const showSubtitle = computed(() => {
+  const subtitle = siteSubtitle.value
+  if (!subtitle) return false
+  const generic = [t('auth.welcomeBack'), '欢迎回来', 'Welcome back', 'AI API Gateway']
+  return !generic.includes(subtitle)
+})
 
 const currentYear = computed(() => new Date().getFullYear())
 
@@ -67,11 +76,11 @@ onMounted(() => {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(110% 70% at 50% 0%, #ffffff 0%, #f6f6f7 100%);
+    radial-gradient(110% 70% at 50% 0%, #ffffff 0%, #f5f5f6 100%);
 }
 
 .dark .auth-backdrop {
-  background: radial-gradient(110% 70% at 50% 0%, #1c1c1f 0%, #161618 100%);
+  background: radial-gradient(110% 70% at 50% 0%, #131315 0%, #0b0b0d 100%);
 }
 
 /* 细点阵：单个 24px tile 平铺，边缘渐隐 */
@@ -79,15 +88,15 @@ onMounted(() => {
   content: '';
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(circle, rgba(24, 24, 27, 0.16) 1px, transparent 1.2px);
+  background-image: radial-gradient(circle, rgba(16, 16, 18, 0.14) 1px, transparent 1.2px);
   background-size: 24px 24px;
   -webkit-mask-image: radial-gradient(120% 80% at 50% 0%, #000 20%, transparent 80%);
   mask-image: radial-gradient(120% 80% at 50% 0%, #000 20%, transparent 80%);
-  opacity: 0.7;
+  opacity: 0.65;
 }
 
 .dark .auth-backdrop::before {
-  background-image: radial-gradient(circle, rgba(244, 244, 245, 0.16) 1px, transparent 1.2px);
-  opacity: 0.5;
+  background-image: radial-gradient(circle, rgba(244, 244, 245, 0.14) 1px, transparent 1.2px);
+  opacity: 0.45;
 }
 </style>

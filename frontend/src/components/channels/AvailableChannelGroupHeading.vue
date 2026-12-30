@@ -6,7 +6,7 @@
         class="inline-flex items-center gap-0.5 text-[10px] font-medium uppercase"
         :class="
           group.is_exclusive
-            ? 'text-purple-600 dark:text-purple-400'
+            ? 'text-gray-900 dark:text-white'
             : 'text-gray-500 dark:text-gray-400'
         "
         :title="
@@ -29,7 +29,7 @@
       />
       <span
         v-if="hasPeakRate(group)"
-        class="inline-flex items-center gap-1 rounded-md bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:bg-amber-900/20 dark:text-amber-300"
+        class="inline-flex items-center gap-1 rounded-md bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-gray-600 dark:bg-dark-700 dark:text-gray-300"
         :title="peakRateTitle"
         data-testid="available-channel-peak-rate"
       >

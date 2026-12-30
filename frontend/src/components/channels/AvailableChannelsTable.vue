@@ -52,8 +52,7 @@
                 v-for="platform in availableRowPlatforms(row)"
                 :key="`${row.group.id}-${platform}`"
                 :class="[
-                  'inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-medium uppercase',
-                  platformBadgeClass(platform)
+                  'inline-flex items-center gap-1 rounded-md border border-gray-200 bg-white px-1.5 py-0.5 text-[10px] font-medium uppercase text-gray-600 dark:border-dark-700 dark:bg-dark-800 dark:text-gray-300'
                 ]"
               >
                 <PlatformIcon :platform="platform as GroupPlatform" size="xs" />
@@ -116,7 +115,6 @@ import AvailableChannelModelList from './AvailableChannelModelList.vue'
 import { availableRowPlatforms, type AvailableChannelsViewMode } from './availableChannelsFilter'
 import type { UserAvailableGroupEntry } from '@/api/channels'
 import type { GroupPlatform } from '@/types'
-import { platformBadgeClass } from '@/utils/platformColors'
 
 withDefaults(
   defineProps<{

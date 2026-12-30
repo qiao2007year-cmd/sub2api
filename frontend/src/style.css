@@ -3,68 +3,68 @@
 @tailwind utilities;
 
 /* ===== shadcn-vue 语义色 token =====
- * 黑白极简语言（对齐 wukong.support 首页）：
- * surface #fff / soft #f6f6f7 / ink #18181b / muted #55555d / line #e4e4e7
- * 暗色 surface #161618 / soft #202024 / ink #f4f4f5 / muted #b3b3bd / line #343438
+ * 黑白极简语言：
+ * light: surface #fff / soft #f5f5f6 / ink #101012 / muted #5c5c64 / line #e5e5e8
+ * dark:  surface #131315 / soft #1a1a1d / ink #f4f4f5 / muted #a1a1ab / line #26262b
  */
 :root {
-  --background: 240 6% 97%;
-  --foreground: 240 6% 10%;
+  --background: 240 5% 98%;
+  --foreground: 240 6% 6%;
   --card: 0 0% 100%;
-  --card-foreground: 240 6% 10%;
+  --card-foreground: 240 6% 6%;
   --popover: 0 0% 100%;
-  --popover-foreground: 240 6% 10%;
-  --primary: 240 6% 10%;
+  --popover-foreground: 240 6% 6%;
+  --primary: 240 6% 6%;
   --primary-foreground: 0 0% 100%;
   --secondary: 240 5% 96%;
-  --secondary-foreground: 240 6% 10%;
+  --secondary-foreground: 240 6% 6%;
   --muted: 240 5% 96%;
-  --muted-foreground: 240 4% 36%;
+  --muted-foreground: 240 4% 42%;
   --accent: 240 5% 96%;
-  --accent-foreground: 240 6% 10%;
+  --accent-foreground: 240 6% 6%;
   --destructive: 0 72% 51%;
   --destructive-foreground: 0 0% 100%;
-  --border: 240 6% 90%;
-  --input: 240 6% 90%;
-  --ring: 240 6% 10%;
-  --radius: 0.75rem;
+  --border: 240 5% 90%;
+  --input: 240 5% 89%;
+  --ring: 240 6% 6%;
+  --radius: 0.625rem;
 
   /* 页面级灰度（供自定义组件复用） */
   --surface: #ffffff;
-  --surface-soft: #f6f6f7;
-  --ink: #18181b;
-  --ink-muted: #55555d;
-  --line: #e4e4e7;
-  --line-strong: #d4d4d8;
+  --surface-soft: #f5f5f6;
+  --ink: #101012;
+  --ink-muted: #5c5c64;
+  --line: #e5e5e8;
+  --line-strong: #cfcfd4;
 }
 
 .dark {
-  --background: 240 3% 9%;
+  --background: 240 4% 5%;
   --foreground: 240 5% 96%;
-  --card: 240 3% 11%;
+  --card: 240 4% 8%;
   --card-foreground: 240 5% 96%;
-  --popover: 240 3% 11%;
+  --popover: 240 4% 9%;
   --popover-foreground: 240 5% 96%;
   --primary: 240 5% 96%;
-  --primary-foreground: 240 6% 10%;
-  --secondary: 240 3% 14%;
+  --primary-foreground: 240 6% 6%;
+  --secondary: 240 4% 11%;
   --secondary-foreground: 240 5% 96%;
-  --muted: 240 3% 14%;
-  --muted-foreground: 240 4% 70%;
-  --accent: 240 3% 14%;
+  --muted: 240 4% 11%;
+  --muted-foreground: 240 4% 64%;
+  --accent: 240 4% 12%;
   --accent-foreground: 240 5% 96%;
   --destructive: 0 72% 51%;
   --destructive-foreground: 0 0% 100%;
-  --border: 240 3% 23%;
-  --input: 240 3% 23%;
+  --border: 240 4% 16%;
+  --input: 240 4% 16%;
   --ring: 240 5% 96%;
 
-  --surface: #161618;
-  --surface-soft: #202024;
+  --surface: #131315;
+  --surface-soft: #1a1a1d;
   --ink: #f4f4f5;
-  --ink-muted: #b3b3bd;
-  --line: #343438;
-  --line-strong: #4a4a50;
+  --ink-muted: #a1a1ab;
+  --line: #26262b;
+  --line-strong: #3a3a42;
 }
 
 @layer base {
@@ -74,6 +74,7 @@
 
   html {
     @apply scroll-smooth antialiased;
+    text-rendering: optimizeLegibility;
     color-scheme: light;
   }
 
@@ -93,7 +94,14 @@
   h1,
   h2,
   h3 {
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
+  }
+
+  /* 数字类信息统一等宽数字，避免表格/金额跳动 */
+  .tabular-nums,
+  .stat-value,
+  .table td {
+    font-variant-numeric: tabular-nums;
   }
 
   /* 自定义滚动条 - 仅针对 Firefox，避免 Chrome 取消 webkit 的全局定制 */
@@ -137,7 +145,7 @@
 
   /* 选中文本样式 */
   ::selection {
-    @apply bg-primary-500/20 text-primary-900 dark:text-primary-100;
+    @apply bg-gray-900/10 text-gray-900 dark:bg-white/20 dark:text-white;
   }
 
 
@@ -147,29 +155,29 @@
   /* ============ 按钮样式 ============ */
   .btn {
     @apply inline-flex items-center justify-center gap-2;
-    @apply rounded-xl px-4 py-2.5 text-sm font-medium;
+    @apply rounded-lg px-4 py-2.5 text-sm font-medium tracking-[-0.005em];
     @apply transition-all duration-150 ease-out;
     @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background;
     @apply disabled:transform-none disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-primary {
-    @apply bg-primary-600 text-white;
-    @apply hover:bg-primary-700;
-    @apply dark:bg-white dark:text-dark-950 dark:hover:bg-gray-200;
+    @apply bg-gray-900 text-white;
+    @apply hover:bg-gray-800 active:bg-black;
+    @apply dark:bg-white dark:text-gray-950 dark:hover:bg-gray-200 dark:active:bg-gray-300;
+    box-shadow: 0 1px 2px rgba(9, 9, 11, 0.08);
   }
 
   .btn-secondary {
-    @apply bg-white dark:bg-dark-900;
+    @apply bg-white dark:bg-dark-800;
     @apply text-gray-800 dark:text-gray-200;
     @apply border border-gray-200 dark:border-dark-700;
-    @apply hover:bg-gray-50 dark:hover:bg-dark-800;
-    @apply hover:border-gray-300 dark:hover:border-dark-600;
+    @apply hover:border-gray-300 hover:bg-gray-50 dark:hover:border-dark-600 dark:hover:bg-dark-700;
   }
 
   .btn-ghost {
     @apply bg-transparent text-gray-600 dark:text-gray-300;
-    @apply hover:bg-gray-100 dark:hover:bg-dark-800;
+    @apply hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-dark-800 dark:hover:text-white;
   }
 
   .btn-danger {
@@ -220,27 +228,27 @@
   }
 
   .btn-md {
-    @apply rounded-xl px-4 py-2 text-sm;
+    @apply rounded-lg px-4 py-2 text-sm;
   }
 
   .btn-lg {
-    @apply rounded-2xl px-6 py-3 text-base;
+    @apply rounded-xl px-6 py-3 text-base;
   }
 
   .btn-icon {
-    @apply rounded-xl p-2.5;
+    @apply rounded-lg p-2.5;
   }
 
   /* ============ 输入框样式 ============ */
   .input {
-    @apply w-full rounded-xl px-4 py-2.5 text-sm;
+    @apply w-full rounded-lg px-3.5 py-2.5 text-sm;
     @apply bg-white dark:bg-dark-900;
     @apply border border-gray-200 dark:border-dark-700;
     @apply text-gray-900 dark:text-gray-100;
     @apply placeholder:text-gray-400 dark:placeholder:text-dark-400;
     @apply transition-all duration-150;
-    @apply focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-500/10;
-    @apply disabled:cursor-not-allowed disabled:bg-gray-100 dark:disabled:bg-dark-900;
+    @apply focus:border-gray-400 focus:outline-none focus:ring-4 focus:ring-gray-900/10 dark:focus:border-dark-400 dark:focus:ring-white/10;
+    @apply disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400 dark:disabled:bg-dark-900/60 dark:disabled:text-dark-400;
   }
 
   .dark .input[type='date'],
@@ -256,7 +264,7 @@
   }
 
   .input-label {
-    @apply mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300;
+    @apply mb-1.5 block text-[13px] font-medium text-gray-700 dark:text-gray-300;
   }
 
   .input-hint {
@@ -294,35 +302,35 @@
   /* ============ 卡片样式 ============ */
   .card {
     @apply bg-card text-card-foreground;
-    @apply rounded-[20px];
-    @apply border border-gray-200/80 dark:border-dark-800;
-    @apply shadow-[0_1px_2px_rgba(24,24,27,0.03)];
+    @apply rounded-2xl;
+    @apply border border-gray-200/80 dark:border-dark-700;
+    box-shadow: 0 1px 2px rgba(9, 9, 11, 0.03);
     @apply transition-all duration-200;
   }
 
   .card-hover {
-    @apply hover:border-gray-300 dark:hover:border-dark-700;
-    @apply hover:shadow-[0_12px_32px_rgba(24,24,27,0.06)];
+    @apply hover:border-gray-300 dark:hover:border-dark-600;
+    @apply hover:shadow-[0_8px_24px_-8px_rgba(9,9,11,0.12)];
   }
 
   .card-glass {
     @apply bg-white/75 dark:bg-dark-900/75;
     @apply backdrop-blur-xl;
-    @apply border border-gray-200/70 dark:border-dark-800;
+    @apply border border-gray-200/70 dark:border-dark-700;
   }
 
   .card-header {
     @apply border-b border-gray-100 dark:border-dark-800;
-    @apply px-6 py-4;
+    @apply px-5 py-4;
   }
 
   .card-body {
-    @apply p-6;
+    @apply p-5;
   }
 
   .card-footer {
     @apply border-t border-gray-100 dark:border-dark-800;
-    @apply px-6 py-4;
+    @apply px-5 py-4;
   }
 
   /* ============ 统计卡片 ============ */
@@ -332,33 +340,33 @@
   }
 
   .stat-icon {
-    @apply h-12 w-12 rounded-xl;
+    @apply h-11 w-11 rounded-xl;
     @apply flex items-center justify-center;
-    @apply text-xl;
+    @apply text-lg;
   }
 
   .stat-icon-primary {
-    @apply bg-primary-100 text-primary-600 dark:bg-primary-900/30 dark:text-primary-400;
+    @apply bg-gray-100 text-gray-900 dark:bg-white/10 dark:text-white;
   }
 
   .stat-icon-success {
-    @apply bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400;
+    @apply bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300;
   }
 
   .stat-icon-warning {
-    @apply bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400;
+    @apply bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300;
   }
 
   .stat-icon-danger {
-    @apply bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400;
+    @apply bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-300;
   }
 
   .stat-value {
-    @apply text-2xl font-bold text-gray-900 dark:text-white truncate;
+    @apply text-[26px] font-semibold leading-8 tracking-[-0.02em] text-gray-900 dark:text-white truncate;
   }
 
   .stat-label {
-    @apply text-sm text-gray-500 dark:text-dark-400;
+    @apply text-[13px] text-gray-500 dark:text-dark-400;
   }
 
   .stat-trend {
@@ -383,14 +391,14 @@
   }
 
   .table th {
-    @apply px-4 py-3 text-left font-medium;
-    @apply text-gray-600 dark:text-dark-300;
-    @apply bg-gray-50 dark:bg-dark-800/50;
+    @apply px-4 py-2.5 text-left text-xs font-medium tracking-[0.02em];
+    @apply text-gray-500 dark:text-dark-400;
+    @apply bg-gray-50/80 dark:bg-dark-800/60;
     @apply border-b border-gray-200 dark:border-dark-700;
   }
 
   .table td {
-    @apply px-4 py-3;
+    @apply px-4 py-3 text-[13px];
     @apply text-gray-700 dark:text-gray-300;
     @apply border-b border-gray-100 dark:border-dark-800;
   }
@@ -401,18 +409,18 @@
 
   .table tbody tr {
     @apply transition-colors duration-150;
-    @apply hover:bg-gray-50 dark:hover:bg-dark-800/30;
+    @apply hover:bg-gray-50/70 dark:hover:bg-dark-800/40;
   }
 
   /* ============ 徽章样式 ============ */
   .badge {
     @apply inline-flex items-center gap-1;
-    @apply rounded-[7px] px-2 py-0.5 text-xs font-medium;
+    @apply rounded-md px-2 py-0.5 text-[11px] font-medium;
     @apply border border-transparent;
   }
 
   .badge-primary {
-    @apply bg-gray-900 text-white dark:bg-white dark:text-gray-900;
+    @apply bg-gray-900 text-white dark:bg-white dark:text-gray-950;
   }
 
   .badge-success {
@@ -441,9 +449,9 @@
     @apply bg-white dark:bg-dark-800;
     @apply rounded-xl;
     @apply border border-gray-200 dark:border-dark-700;
-    @apply shadow-lg;
     @apply py-1;
     @apply origin-top-right animate-scale-in;
+    box-shadow: 0 12px 32px -8px rgba(9, 9, 11, 0.14), 0 2px 6px rgba(9, 9, 11, 0.04);
   }
 
   .dropdown-item {
@@ -465,13 +473,14 @@
     @apply w-full;
     @apply max-h-[95vh] sm:max-h-[90vh];
     @apply bg-white dark:bg-dark-800;
-    @apply rounded-2xl shadow-2xl;
+    @apply rounded-2xl;
     @apply border border-gray-200 dark:border-dark-700;
     @apply flex flex-col;
+    box-shadow: 0 24px 64px -16px rgba(9, 9, 11, 0.28), 0 4px 12px rgba(9, 9, 11, 0.08);
   }
 
   .modal-header {
-    @apply border-b border-gray-200 px-4 py-3 dark:border-dark-700;
+    @apply border-b border-gray-100 px-4 py-3 dark:border-dark-700;
     @apply sm:px-6 sm:py-4;
     @apply flex items-center justify-between;
     @apply flex-shrink-0;
@@ -488,7 +497,7 @@
   }
 
   .modal-footer {
-    @apply border-t border-gray-200 px-4 py-3 dark:border-dark-700;
+    @apply border-t border-gray-100 px-4 py-3 dark:border-dark-700;
     @apply sm:px-6 sm:py-4;
     @apply flex items-center justify-end gap-3;
     @apply flex-shrink-0;
@@ -558,7 +567,8 @@
     @apply flex w-full flex-col;
     @apply max-h-[90vh];
     @apply rounded-2xl bg-white dark:bg-dark-800;
-    @apply shadow-xl;
+    @apply border border-gray-200 dark:border-dark-700;
+    box-shadow: 0 24px 64px -16px rgba(9, 9, 11, 0.25), 0 4px 12px rgba(9, 9, 11, 0.06);
   }
 
   .dialog-header {
@@ -607,15 +617,15 @@
   .sidebar {
     @apply fixed inset-y-0 left-0 z-40;
     @apply w-64 bg-white dark:bg-dark-900;
-    @apply border-r border-gray-200 dark:border-dark-800;
+    @apply border-r border-gray-200/80 dark:border-dark-800;
     @apply flex flex-col;
     @apply transition-transform duration-300;
     transition-property: width, transform;
   }
 
   .sidebar-header {
-    @apply h-16 px-6;
-    @apply flex items-center gap-3;
+    @apply h-16 px-5;
+    @apply flex items-center gap-2.5;
     @apply border-b border-gray-100 dark:border-dark-800;
     transition:
       padding 0.2s ease,
@@ -627,20 +637,20 @@
   }
 
   .sidebar-link {
-    @apply flex items-center gap-3 rounded-xl py-2.5;
+    @apply flex items-center gap-2.5 rounded-lg py-2.5;
     @apply overflow-hidden;
     @apply text-sm font-medium;
     @apply text-gray-600 dark:text-dark-300;
-    @apply transition-all duration-200;
-    @apply hover:bg-gray-100 dark:hover:bg-dark-800;
+    @apply transition-all duration-150;
+    @apply hover:bg-gray-100/80 dark:hover:bg-dark-800;
     @apply hover:text-gray-900 dark:hover:text-white;
-    padding-left: 1.0625rem;
-    padding-right: 0.875rem;
+    padding-left: 0.875rem;
+    padding-right: 0.75rem;
   }
 
   .sidebar-link-active {
-    @apply bg-gray-100 text-gray-900 dark:bg-dark-800 dark:text-white;
-    @apply hover:bg-gray-100 dark:hover:bg-dark-800;
+    @apply bg-gray-900 text-white dark:bg-white dark:text-gray-950;
+    @apply hover:bg-gray-900 hover:text-white dark:hover:bg-white dark:hover:text-gray-950;
   }
 
   .sidebar-section {
@@ -649,7 +659,7 @@
 
   .sidebar-section-title {
     @apply mb-2 px-3;
-    @apply text-xs font-semibold uppercase tracking-wider;
+    @apply text-[11px] font-medium uppercase tracking-[0.08em];
     @apply text-gray-400 dark:text-dark-500;
   }
 
@@ -659,11 +669,11 @@
   }
 
   .page-title {
-    @apply text-[26px] font-semibold leading-tight tracking-[-0.02em] text-gray-900 dark:text-white;
+    @apply text-[24px] font-semibold leading-tight tracking-[-0.03em] text-gray-900 dark:text-white;
   }
 
   .page-description {
-    @apply mt-1 text-sm text-gray-500 dark:text-dark-400;
+    @apply mt-1 text-[13px] text-gray-500 dark:text-dark-400;
   }
 
   /* ============ 空状态 ============ */
@@ -703,20 +713,20 @@
   /* ============ 标签页 ============ */
   .tabs {
     @apply flex gap-1 p-1;
-    @apply rounded-xl bg-gray-100 dark:bg-dark-800;
+    @apply rounded-lg bg-gray-100/80 dark:bg-dark-800/80;
   }
 
   .tab {
-    @apply rounded-lg px-4 py-2 text-sm font-medium;
+    @apply rounded-md px-3.5 py-1.5 text-[13px] font-medium;
     @apply text-gray-600 dark:text-dark-400;
-    @apply transition-all duration-200;
+    @apply transition-all duration-150;
     @apply hover:text-gray-900 dark:hover:text-white;
   }
 
   .tab-active {
     @apply bg-white dark:bg-dark-700;
     @apply text-gray-900 dark:text-white;
-    @apply shadow-sm;
+    @apply shadow-sm ring-1 ring-black/5 dark:ring-white/10;
   }
 
   /* ============ 进度条 ============ */
@@ -737,13 +747,17 @@
   }
 
   .switch-active {
-    @apply bg-primary-500;
+    @apply bg-gray-900 dark:bg-gray-200;
   }
 
   .switch-thumb {
     @apply absolute left-0.5 top-0.5 h-5 w-5 rounded-full;
     @apply bg-white shadow-sm;
     @apply transition-transform duration-200;
+  }
+
+  .dark .switch-active .switch-thumb {
+    @apply bg-gray-900;
   }
 
   .switch-active .switch-thumb {
@@ -754,13 +768,14 @@
   .code {
     @apply font-mono text-sm;
     @apply bg-gray-100 dark:bg-dark-800;
-    @apply rounded px-1.5 py-0.5;
-    @apply text-primary-600 dark:text-primary-400;
+    @apply rounded-md px-1.5 py-0.5;
+    @apply text-gray-800 dark:text-gray-200;
   }
 
   .code-block {
     @apply font-mono text-sm;
-    @apply bg-gray-900 text-gray-100;
+    @apply bg-[#0c0c0e] text-gray-100;
+    @apply border border-white/5;
     @apply overflow-x-auto rounded-xl p-4;
   }
 
@@ -874,7 +889,7 @@
  * 说明：仅覆写 CSS 变量与少量填充类，不改变任何组件行为。
  * ========================================================================== */
 :root {
-  --el-color-primary: #18181b !important;
+  --el-color-primary: #101012 !important;
   --el-color-primary-light-3: #3f3f46 !important;
   --el-color-primary-light-5: #71717a !important;
   --el-color-primary-light-7: #a1a1aa !important;
@@ -884,18 +899,18 @@
   --el-border-radius-base: 10px !important;
   --el-border-radius-small: 8px !important;
   --el-border-radius-round: 999px !important;
-  --el-border-color: #e4e4e7 !important;
+  --el-border-color: #e5e5e8 !important;
   --el-border-color-light: #ececee !important;
   --el-border-color-lighter: #f1f1f3 !important;
-  --el-text-color-primary: #18181b !important;
+  --el-text-color-primary: #101012 !important;
   --el-text-color-regular: #3f3f46 !important;
   --el-text-color-secondary: #71717a !important;
   --el-text-color-placeholder: #a1a1aa !important;
   --el-bg-color: #ffffff !important;
   --el-bg-color-overlay: #ffffff !important;
-  --el-bg-color-page: #f6f6f7 !important;
+  --el-bg-color-page: #f5f5f6 !important;
   --el-fill-color-blank: #ffffff !important;
-  --el-fill-color-light: #f6f6f7 !important;
+  --el-fill-color-light: #f5f5f6 !important;
   --el-font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif !important;
 }
 
@@ -903,50 +918,50 @@ html.dark {
   --el-color-primary: #f4f4f5 !important;
   --el-color-primary-light-3: #d4d4d8 !important;
   --el-color-primary-light-5: #a1a1aa !important;
-  --el-color-primary-light-7: #52525b !important;
-  --el-color-primary-light-8: #3f3f46 !important;
-  --el-color-primary-light-9: #27272a !important;
+  --el-color-primary-light-7: #3f3f46 !important;
+  --el-color-primary-light-8: #2c2c32 !important;
+  --el-color-primary-light-9: #1d1d21 !important;
   --el-color-primary-dark-2: #ffffff !important;
-  --el-border-color: #343438 !important;
-  --el-border-color-light: #2c2c30 !important;
-  --el-border-color-lighter: #26262a !important;
+  --el-border-color: #2c2c32 !important;
+  --el-border-color-light: #26262b !important;
+  --el-border-color-lighter: #202025 !important;
   --el-text-color-primary: #f4f4f5 !important;
   --el-text-color-regular: #d4d4d8 !important;
   --el-text-color-secondary: #a1a1aa !important;
   --el-text-color-placeholder: #71717a !important;
-  --el-bg-color: #1c1c1f !important;
-  --el-bg-color-overlay: #1c1c1f !important;
-  --el-bg-color-page: #161618 !important;
-  --el-fill-color-blank: #1c1c1f !important;
-  --el-fill-color-light: #26262a !important;
+  --el-bg-color: #1d1d21 !important;
+  --el-bg-color-overlay: #1d1d21 !important;
+  --el-bg-color-page: #131315 !important;
+  --el-fill-color-blank: #1d1d21 !important;
+  --el-fill-color-light: #26262b !important;
 }
 
 /* 暗色下墨黑反白后，填充型控件的文字/勾选标记需要反过来 */
 html.dark .el-button--primary {
-  --el-button-text-color: #18181b;
-  --el-button-hover-text-color: #18181b;
-  --el-button-active-text-color: #18181b;
+  --el-button-text-color: #101012;
+  --el-button-hover-text-color: #101012;
+  --el-button-active-text-color: #101012;
   --el-button-disabled-text-color: #71717a;
 }
 
 html.dark .el-checkbox__input.is-checked .el-checkbox__inner::after,
 html.dark .el-checkbox__input.is-indeterminate .el-checkbox__inner::after {
-  border-color: #18181b;
-  background-color: #18181b;
+  border-color: #101012;
+  background-color: #101012;
 }
 
 html.dark .el-radio__input.is-checked .el-radio__inner::after {
-  background-color: #18181b;
+  background-color: #101012;
 }
 
 html.dark .el-switch.is-checked .el-switch__core .el-switch__action {
-  background-color: #18181b;
+  background-color: #101012;
 }
 
 html.dark .el-pagination.is-background .el-pager li.is-active {
-  color: #18181b;
+  color: #101012;
 }
 
 html.dark .el-tag.el-tag--primary {
-  color: #18181b;
+  color: #101012;
 }

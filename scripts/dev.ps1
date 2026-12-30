@@ -1,21 +1,21 @@
 ﻿# make dev (Windows)：先通过 SSH 隧道把远程后端服务转发到本机，再启动前端开发服务器。
 # 用法：make dev port=8090（也兼容 make dev 8099 / make dev PORT=8090，不传则使用下方 $RemotePort 默认值）
 # 流程与 scripts/dev.sh 一致（Linux/macOS 使用 dev.sh）：
-#   1. 提示输入 SSH 用户名（默认 ubuntu，直接回车沿用；密码由 ssh 在连接时提示输入，脚本不保存密码）
-#   2. 后台建立隧道 127.0.0.1:8099 -> ubuntu@192.6.121.127:9922 上的后端服务 8090
+#   1. 提示输入 SSH 用户名（默认 root，直接回车沿用；密码由 ssh 在连接时提示输入，脚本不保存密码）
+#   2. 后台建立隧道 127.0.0.1:8099 -> root@142.252.100.75:22 上的后端服务 8080
 #   3. 以 VITE_DEV_PROXY_TARGET=http://127.0.0.1:8099 启动 vite 开发服务器
 #   4. 前端退出（Ctrl+C）时自动关闭隧道
 param([string]$BackendPort = '')
 
 $ErrorActionPreference = 'Stop'
 
-# ===== 可按需修改的配置 =====
-$TunnelHost = '192.6.121.127'  # 隧道服务器地址
-$SshPort    = 9922             # 隧道服务器 SSH 端口
-$SshUser    = 'ubuntu'         # SSH 用户名（提示处直接回车沿用）
-$LocalPort  = 8099             # 本机访问后端的端口
-$RemoteHost = '127.0.0.1'      # 后端服务在隧道服务器上的地址
-$RemotePort = 8090             # 后端服务在隧道服务器上的端口
+# ===== 可按需修改的配置（可用环境变量覆盖） =====
+$TunnelHost = if ($env:DEV_TUNNEL_HOST) { $env:DEV_TUNNEL_HOST } else { '142.252.100.75' }  # 隧道服务器地址
+$SshPort    = if ($env:DEV_SSH_PORT) { [int]$env:DEV_SSH_PORT } else { 22 }                 # 隧道服务器 SSH 端口
+$SshUser    = if ($env:DEV_SSH_USER) { $env:DEV_SSH_USER } else { 'root' }                 # SSH 用户名（提示处直接回车沿用）
+$LocalPort  = if ($env:DEV_LOCAL_PORT) { [int]$env:DEV_LOCAL_PORT } else { 8099 }          # 本机访问后端的端口
+$RemoteHost = '127.0.0.1'                                                                   # 后端服务在隧道服务器上的地址
+$RemotePort = if ($env:DEV_REMOTE_PORT) { [int]$env:DEV_REMOTE_PORT } else { 8080 }        # 后端服务在隧道服务器上的端口
 # ============================
 
 # 命令行参数：远程后端端口（可选），覆盖上方 $RemotePort 默认值
@@ -32,9 +32,12 @@ Set-Location (Join-Path $PSScriptRoot '..')
 $BackendUrl = "http://127.0.0.1:$LocalPort"
 
 # 1. 输入用户名（直接回车沿用上方 $SshUser 默认值）；密码在 ssh 连接时由 ssh 自己提示，不在脚本中出现
-$inputUser = Read-Host "SSH 用户名 [$SshUser]"
-if (-not [string]::IsNullOrWhiteSpace($inputUser)) {
-    $SshUser = $inputUser.Trim()
+#    已通过 DEV_SSH_USER 指定时跳过交互提示（供非交互启动使用）
+if (-not $env:DEV_SSH_USER) {
+    $inputUser = Read-Host "SSH 用户名 [$SshUser]"
+    if (-not [string]::IsNullOrWhiteSpace($inputUser)) {
+        $SshUser = $inputUser.Trim()
+    }
 }
 if ([string]::IsNullOrWhiteSpace($SshUser)) {
     Write-Host '错误：用户名不能为空'
@@ -43,7 +46,7 @@ if ([string]::IsNullOrWhiteSpace($SshUser)) {
 
 Write-Host ''
 Write-Host "==> 建立隧道 $BackendUrl -> ${SshUser}@${TunnelHost}:$SshPort -> ${RemoteHost}:$RemotePort"
-Write-Host '==> 连接时会提示输入密码（输入时不回显，属正常现象）'
+Write-Host '==> 连接时如未配置免密登录会提示输入密码（输入时不回显，属正常现象）'
 Write-Host ''
 
 # 2. 后台建立隧道；-N 只做端口转发不执行远程命令，绑定本机回环避免暴露到局域网

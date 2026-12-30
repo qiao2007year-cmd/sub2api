@@ -37,7 +37,7 @@ export default {
           900: '#18181b',
           950: '#0f0f10'
         },
-        // 深色模式背景 - 中性灰（surface #161618 / soft #202024）
+        // 深色模式背景 - 深中性灰（surface #131315 / soft #1a1a1d / card #1d1d21）
         dark: {
           50: '#fafafa',
           100: '#f4f4f5',
@@ -45,12 +45,12 @@ export default {
           300: '#d4d4d8',
           400: '#a1a1aa',
           500: '#71717a',
-          600: '#52525b',
-          700: '#3f3f46',
-          800: '#27272a',
-          850: '#202024',
-          900: '#1c1c1f',
-          950: '#161618'
+          600: '#3f3f46',
+          700: '#2c2c32',
+          800: '#1d1d21',
+          850: '#18181b',
+          900: '#131316',
+          950: '#0b0b0d'
         },
         // ===== shadcn-vue 语义色 token（CSS 变量驱动，取值见 src/style.css）=====
         border: 'hsl(var(--border))',
@@ -82,12 +82,12 @@ export default {
         mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
       },
       boxShadow: {
-        glass: '0 4px 16px rgba(24, 24, 27, 0.05)',
-        'glass-sm': '0 2px 8px rgba(24, 24, 27, 0.04)',
-        glow: '0 0 0 1px rgba(24, 24, 27, 0.06)',
-        'glow-lg': '0 0 0 1px rgba(24, 24, 27, 0.08)',
-        card: '0 1px 2px rgba(24, 24, 27, 0.04)',
-        'card-hover': '0 12px 32px rgba(24, 24, 27, 0.06)',
+        glass: '0 4px 16px rgba(9, 9, 11, 0.05)',
+        'glass-sm': '0 2px 8px rgba(9, 9, 11, 0.04)',
+        glow: '0 0 0 1px rgba(9, 9, 11, 0.06)',
+        'glow-lg': '0 0 0 1px rgba(9, 9, 11, 0.08)',
+        card: '0 1px 2px rgba(9, 9, 11, 0.04)',
+        'card-hover': '0 8px 24px -8px rgba(9, 9, 11, 0.12), 0 2px 6px rgba(9, 9, 11, 0.04)',
         'inner-glow': 'inset 0 1px 0 rgba(255, 255, 255, 0.06)'
       },
       backgroundImage: {

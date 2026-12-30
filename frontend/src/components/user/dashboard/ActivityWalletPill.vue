@@ -10,13 +10,13 @@
       type="button"
       data-testid="header-gift-pill"
       :style="{'anchor-name': anchorName}"
-      class="inline-flex items-center gap-1.5 rounded-xl border border-amber-200/80 bg-amber-50/90 px-3 py-1.5 text-sm font-semibold tabular-nums text-amber-700 transition-all hover:bg-amber-100/80 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 dark:border-amber-800/60 dark:bg-amber-900/25 dark:text-amber-300 dark:hover:bg-amber-900/40"
+      class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-semibold tabular-nums text-gray-900 transition-all hover:border-gray-300 hover:bg-gray-50 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900 dark:border-dark-700 dark:bg-dark-800 dark:text-white dark:hover:border-dark-600 dark:hover:bg-dark-700 dark:focus-visible:outline-white"
       :aria-expanded="open"
       :aria-label="t('dashboard.activity.walletTitle') + ': ' + formatMoney(wallet.available)"
       :aria-controls="popoverID"
       @click="toggle"
     >
-      <Icon name="gift" size="sm" class="text-amber-600 dark:text-amber-400" />
+      <Icon name="gift" size="sm" class="text-gray-500 dark:text-dark-400" />
       <span class="flex flex-col items-start sm:flex-row sm:items-center sm:gap-1.5">
         <span class="text-xs sm:hidden">{{ t('dashboard.activity.walletShortTitle') }}</span>
         <span class="hidden sm:inline">{{ t('dashboard.activity.walletTitle') }}</span>
@@ -35,7 +35,7 @@
       data-testid="header-gift-popover"
       class="gift-popover-wrap absolute right-0 top-full z-40 pt-2"
     >
-      <div class="gift-popover rounded-xl border border-gray-200 bg-white p-4 text-xs shadow-lg dark:border-dark-700 dark:bg-dark-800">
+      <div class="gift-popover rounded-xl border border-gray-200 bg-white p-4 text-xs shadow-[0_12px_32px_-8px_rgba(9,9,11,0.14)] dark:border-dark-700 dark:bg-dark-800">
         <h3 class="text-sm font-semibold text-gray-900 dark:text-white">{{ t('dashboard.activity.walletTitle') }}</h3>
         <p class="mb-3 mt-1 leading-relaxed text-gray-500 dark:text-dark-300">{{ t('dashboard.activity.walletShared') }}</p>
         <div class="flex items-center justify-between">
@@ -44,7 +44,7 @@
         </div>
         <div class="mt-2.5 flex items-center justify-between">
           <span class="text-gray-500 dark:text-dark-400">{{ t('dashboard.activity.giftReserved') }}</span>
-          <span class="font-medium tabular-nums text-amber-600 dark:text-amber-400">{{ formatMoney(wallet.reserved ?? 0) }}</span>
+          <span class="font-medium tabular-nums text-gray-700 dark:text-gray-200">{{ formatMoney(wallet.reserved ?? 0) }}</span>
         </div>
         <div class="mt-2.5 border-t border-gray-100 pt-2.5 dark:border-dark-700">
           <div class="flex items-center justify-between">
@@ -61,7 +61,7 @@
           v-if="wallet.available_cents > 0"
           type="button"
           data-testid="header-wallet-withdraw"
-          class="mt-3 w-full rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white transition-all hover:bg-amber-700 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-amber-500 dark:text-slate-950 dark:hover:bg-amber-400"
+          class="mt-3 w-full rounded-lg bg-gray-900 px-3 py-1.5 text-xs font-semibold text-white transition-all hover:bg-gray-800 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-gray-950 dark:hover:bg-gray-200 dark:focus-visible:outline-white"
           :disabled="withdrawing || wallet.withdraw_blocked"
           :aria-busy="withdrawing"
           @click="doWithdraw"
@@ -72,13 +72,13 @@
         <button
           v-if="(wallet.reserved_cents ?? 0) > 0"
           type="button"
-          class="mt-2 w-full text-center text-xs font-medium text-emerald-600 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:text-emerald-400"
+          class="mt-2 w-full text-center text-xs font-medium text-gray-900 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900 dark:text-white dark:focus-visible:outline-white"
           @click="goClaim"
         >
           {{ t('dashboard.activity.goClaimReserved') }} →
         </button>
         <p v-if="(wallet.reserved_cents ?? 0) > 0" class="mt-1 leading-relaxed text-gray-500 dark:text-dark-400">{{ t('dashboard.activity.walletReservedHelp') }}</p>
-        <button v-else-if="wallet.available_cents === 0 && !notice" type="button" class="mt-2 w-full text-left font-medium text-emerald-700 dark:text-emerald-300" @click="goClaim">{{ t('dashboard.activity.walletActivities') }} →</button>
+        <button v-else-if="wallet.available_cents === 0 && !notice" type="button" class="mt-2 w-full text-left font-medium text-gray-900 underline-offset-4 hover:underline dark:text-white" @click="goClaim">{{ t('dashboard.activity.walletActivities') }} →</button>
 
         <p v-if="wallet.withdraw_blocked && (wallet.available_cents > 0 || (wallet.recovery_debt_cents ?? 0) > 0)" class="mt-2 text-[11px] leading-relaxed text-amber-700 dark:text-amber-300">
           {{ t(walletTransferBlockKey(wallet.withdraw_block_reason)) }}
@@ -232,7 +232,7 @@ onBeforeUnmount(() => {
   overflow-y:auto;
   transform-origin: top right;
 }
-.gift-popover :is(button,summary):focus-visible{outline:2px solid #b45309;outline-offset:2px}
+.gift-popover :is(button,summary):focus-visible{outline:2px solid currentColor;outline-offset:2px}
 @media (prefers-reduced-motion: no-preference) {
   .gift-popover {
     animation: gift-pop-in 150ms ease-out both;
