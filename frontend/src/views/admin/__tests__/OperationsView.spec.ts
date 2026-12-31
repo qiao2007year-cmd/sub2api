@@ -93,7 +93,7 @@ describe('OperationsView', () => {
     expect(rows).toHaveLength(2)
     expect(rows[0].text()).toContain('0.0000 USD')
     expect(rows[0].text()).not.toContain('Primary')
-    const balanceCellOf = (row: ReturnType<typeof wrapper.findAll<'tbody tr'>>[number]) => row.findAll('td')[2]
+    const balanceCellOf = (row: ReturnType<typeof wrapper.findAll<'tbody tr'>>[number]) => row.findAll('td')[3]
     expect(balanceCellOf(rows[0]).classes()).toContain('text-red-600')
     expect(rows[1].text()).toContain('75.5000 USD')
     expect(balanceCellOf(rows[1]).classes()).not.toContain('text-red-600')
@@ -144,6 +144,20 @@ describe('OperationsView', () => {
     resolveOld({ models: [{ model: 'stale', total_tokens: 1 }] })
     await flushPromises()
     expect(chart.props('rows')[0].name).toBe('mapped')
+    wrapper.unmount()
+  })
+
+  it('shows configured upstream website names independently of account names', async () => {
+    getUpstreamBalances.mockResolvedValueOnce([
+      { base_url: 'https://api.aigo0.com/v1/', account_name: '派大星-CX0049-混池-特惠', account_id: 1, account_count: 1, balance: 9.9999, unit: 'USD', status: 'ok', kind: 'wallet' },
+      { base_url: 'https://unknown.example', account_name: 'Other', account_id: 2, account_count: 1, balance: 1, unit: 'USD', status: 'ok', kind: 'wallet' },
+    ])
+    const wrapper = render()
+    await flushPromises()
+    const rows = wrapper.findAll('tbody tr')
+    expect(rows).toHaveLength(2)
+    expect(rows[0].findAll('td')[1].text()).toBe('派大星')
+    expect(rows[1].findAll('td')[1].text()).toBe('—')
     wrapper.unmount()
   })
 

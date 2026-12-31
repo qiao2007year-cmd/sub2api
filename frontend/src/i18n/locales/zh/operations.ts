@@ -6,6 +6,7 @@ export default {
   profitHint: '总消费为用户实际扣费，成本为账号计费成本（含账号倍率），利润 = 总消费 − 成本。金额单位为 USD。',
   upstreamBalances: '上游账号余额',
   upstreamAddress: '上游地址',
+  websiteName: '网站名',
   showBalances: '显示表格数据',
   hideBalances: '隐藏表格数据',
   balanceHint: '使用账号配置的 base_url 和 api_key 实时查询上游 /v1/usage，按 Base URL 去重（忽略末尾 /v1 和斜杠）。同站点优先使用启用且 ID 最小的账号；不同 Key 的余额可能不同。此处余额不受上方时间筛选影响。',

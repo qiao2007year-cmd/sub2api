@@ -48,6 +48,7 @@
           <table class="w-full whitespace-nowrap text-left text-sm">
             <thead class="text-xs text-gray-500"><tr>
               <th class="p-2">{{ t('operations.upstreamAddress') }}</th>
+              <th class="p-2">{{ t('operations.websiteName') }}</th>
               <th class="p-2">{{ t('operations.accountCount') }}</th><th class="p-2">{{ t('operations.balance') }}</th>
               <th class="p-2">{{ t('common.status') }}</th><th class="p-2">{{ t('operations.queriedAt') }}</th>
             </tr></thead>
@@ -55,6 +56,7 @@
               <td class="p-2 font-mono text-xs">
                 <a :href="row.base_url" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline dark:text-blue-400">{{ row.base_url }}</a>
               </td>
+              <td class="p-2">{{ getUpstreamSiteName(row.base_url) || '—' }}</td>
               <td class="p-2 tabular-nums">{{ row.account_count }}</td>
               <td class="p-2 tabular-nums" :class="isLowBalance(row) ? 'font-semibold text-red-600 dark:text-red-400' : ''">{{ row.status === 'ok' && row.balance != null ? `${row.balance.toFixed(4)} ${row.unit}` : '—' }}</td>
               <td class="p-2" :class="row.status === 'ok' ? 'text-green-600' : 'text-amber-600'">{{ row.status === 'ok' ? t('operations.success') : balanceErrorLabel(row) }}</td>
@@ -84,6 +86,7 @@ import OperationsDistributionChart from '@/components/charts/OperationsDistribut
 import { adminUsageAPI, type AdminUsageStatsResponse } from '@/api/admin/usage'
 import { getGroupStats, getModelStats } from '@/api/admin/dashboard'
 import { getUpstreamBalances, type UpstreamBalance } from '@/api/admin/operations'
+import { getUpstreamSiteName } from '@/constants/upstreamSiteNames'
 import { formatCompactNumber } from '@/utils/format'
 import type { ModelStat, GroupStat } from '@/types'
 

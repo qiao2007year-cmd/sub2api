@@ -6,6 +6,7 @@ export default {
   profitHint: 'Consumption is actual user charges. Cost is account billing cost including account multipliers. Profit = consumption − cost. Amounts are in USD.',
   upstreamBalances: 'Upstream Account Balances',
   upstreamAddress: 'Upstream Address',
+  websiteName: 'Website Name',
   showBalances: 'Show table data',
   hideBalances: 'Hide table data',
   balanceHint: 'Queries upstream /v1/usage using each configured base_url and api_key. Base URLs are deduplicated, ignoring trailing /v1 and slashes. An active account with the lowest ID is preferred per site; different keys may have different balances. These live balances are independent of the date filter.',

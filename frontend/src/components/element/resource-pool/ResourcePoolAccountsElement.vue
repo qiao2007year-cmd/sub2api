@@ -145,6 +145,8 @@
         :data="accounts"
         row-key="id"
         :height="isNarrow ? undefined : '100%'"
+        border
+        allow-drag-last-column
         class="resource-pool-table !rounded-xl"
         @selection-change="onSelectionChange"
         @sort-change="onSortChange"
@@ -181,12 +183,12 @@
                     :href="accountBaseUrl(row)"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="font-medium text-sm text-gray-900 dark:text-gray-100 truncate hover:text-primary-600 dark:hover:text-primary-400 hover:underline cursor-pointer"
+                    class="cursor-pointer whitespace-normal break-words text-sm font-medium leading-5 text-gray-900 hover:text-primary-600 hover:underline dark:text-gray-100 dark:hover:text-primary-400"
                     :title="accountBaseUrl(row)"
                   >
                     {{ row.name }}
                   </a>
-                  <span v-else class="font-medium text-sm text-gray-900 dark:text-gray-100 truncate" :title="row.name">
+                  <span v-else class="whitespace-normal break-words text-sm font-medium leading-5 text-gray-900 dark:text-gray-100" :title="row.name">
                     {{ row.name }}
                   </span>
                 </div>
@@ -197,7 +199,7 @@
                     <el-icon class="text-[10px]"><Link /></el-icon>
                     <span>{{ row.proxy?.name || '代理' }}</span>
                   </span>
-                  <span v-if="row.notes" class="text-xs text-gray-400 truncate max-w-[160px]" :title="row.notes">
+                  <span v-if="row.notes" class="whitespace-normal break-words text-xs text-gray-400" :title="row.notes">
                     · {{ row.notes }}
                   </span>
                 </div>
@@ -207,7 +209,7 @@
         </el-table-column>
 
         <!-- Billing multiplier + upstream rate probe -->
-        <el-table-column v-if="showRateColumn" prop="rate_multiplier" sortable="custom" :label="t('resourcePool.accounts.multiplier')" width="150" align="center">
+        <el-table-column v-if="showRateColumn" prop="rate_multiplier" sortable="custom" :label="t('resourcePool.accounts.multiplier')" min-width="136" align="center">
           <template #header>
             <!-- inline-flex 保证与排序箭头同行,避免箭头被挤换行 -->
             <div class="inline-flex items-center gap-1">
@@ -237,7 +239,7 @@
         </el-table-column>
 
         <!-- Priority (原系统快捷编辑组件) -->
-        <el-table-column prop="priority" sortable="custom" class-name="priority-col" :label="t('admin.accounts.columns.priority')" width="150" align="center">
+        <el-table-column prop="priority" sortable="custom" class-name="priority-col" :label="t('admin.accounts.columns.priority')" min-width="124" align="center">
           <template #default="{ row }">
             <AccountPriorityCell
               :account="row"
@@ -248,7 +250,7 @@
         </el-table-column>
 
         <!-- Scheduling -->
-        <el-table-column :label="t('resourcePool.accounts.scheduling')" width="68" align="center">
+        <el-table-column :label="t('resourcePool.accounts.scheduling')" min-width="72" align="center">
           <template #default="{ row }">
             <el-switch
               :model-value="row.schedulable"
@@ -278,7 +280,7 @@
         </el-table-column>
 
         <!-- Capacity -->
-        <el-table-column v-if="showCapacity" :label="t('resourcePool.accounts.capacity')" width="80">
+        <el-table-column v-if="showCapacity" :label="t('resourcePool.accounts.capacity')" min-width="84">
           <template #default="{ row }">
             <AccountCapacityCell :account="row" />
           </template>
@@ -321,7 +323,7 @@
         <el-table-column
           v-if="showTodayStats"
           :label="t('resourcePool.accounts.todayStats')"
-          min-width="160"
+          min-width="150"
           prop="today_user_cost"
           sortable
           :sort-by="(row: AccountListItem) => todayStatsByAccountId[String(row.id)]?.user_cost ?? 0"
@@ -336,7 +338,7 @@
         </el-table-column>
 
         <!-- Actions -->
-        <el-table-column :label="t('common.actions')" width="132" fixed="right" align="center">
+        <el-table-column :label="t('common.actions')" min-width="132" fixed="right" align="center">
           <template #default="{ row }">
             <div class="action-cell">
               <el-button link size="small" class="action-button" @click="$emit('edit', row)">
@@ -505,7 +507,7 @@ const showRateColumn = computed(() => tableAreaWidth.value >= 600)
 const showCapacity = computed(() => tableAreaWidth.value >= 730)
 const showUsageWindows = computed(() => tableAreaWidth.value >= 1060)
 const showTodayStats = computed(() => tableAreaWidth.value >= 890)
-const nameColumnMinWidth = computed(() => (tableAreaWidth.value >= 730 ? 200 : 150))
+const nameColumnMinWidth = computed(() => (tableAreaWidth.value >= 730 ? 220 : 180))
 const groupColumnMinWidth = computed(() => (tableAreaWidth.value >= 730 ? 170 : 130))
 const tableRef = ref<TableInstance>()
 const selected = ref<AccountListItem[]>([])
